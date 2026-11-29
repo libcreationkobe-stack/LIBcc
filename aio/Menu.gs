@@ -7,6 +7,8 @@ function onOpen() {
     .addItem('選択中の行を診断', 'menuDiagnoseSelected')
     .addItem('未診断の行をまとめて診断', 'menuDiagnosePending')
     .addSeparator()
+    .addItem('AIに聞く質問を作成（無料・手動で貼り付け）', 'menuMakeManualQuestions')
+    .addSeparator()
     .addItem('入力シートを作成', 'menuSetupSheet')
     .addItem('APIキーの設定状況を確認', 'menuCheckKeys')
     .addToUi();
@@ -23,7 +25,7 @@ function menuDiagnoseSelected() {
   if (row < 2) { ui.alert('データ行（2行目以降）を選択してください。'); return; }
   try {
     const r = diagnoseRow(row);
-    ui.alert('診断が完了しました。\nAIOスコア: ' + r.score + ' / 100\n詳細シート: ' + r.detail + '\nレポート: ' + r.report);
+    ui.alert('診断が完了しました。\nAIOスコア: ' + r.score + '\n詳細シート: ' + r.detail + '\nレポート: ' + r.report);
   } catch (e) {
     markError_(sheet, row, e);
     ui.alert('エラー: ' + e.message);
@@ -50,13 +52,35 @@ function menuSetupSheet() {
   SpreadsheetApp.getUi().alert('入力シートを用意しました。A〜D列（会社名・URL・業種・エリア）を入力して診断してください。');
 }
 
+function menuMakeManualQuestions() {
+  const ui = SpreadsheetApp.getUi();
+  const sheet = SpreadsheetApp.getActiveSheet();
+  const row = sheet.getActiveCell().getRow();
+  if (sheet.getName() !== AIO.SHEET_NAME || row < 2) {
+    ui.alert('「' + AIO.SHEET_NAME + '」シートで、会社の行を選択してから実行してください。');
+    return;
+  }
+  const get = function (col) { return String(sheet.getRange(row, col).getValue() || '').trim(); };
+  const input = { name: get(AIO.COL.NAME), industry: get(AIO.COL.INDUSTRY), area: get(AIO.COL.AREA) };
+  if (!input.name || !input.industry) { ui.alert('会社名と業種を入力してください。'); return; }
+  const n = writeManualQuestions_(input);
+  ui.alert('「' + AIO.MANUAL_SHEET_NAME + '」シートに質問を ' + n + ' 行追加しました。\n\n' +
+    '1. D列の質問を、無料版の ChatGPT / Gemini / Google検索（AIによる概要）にそのまま聞く\n' +
+    '2. 回答をE列に貼り付ける（使わないAIの行は空欄のままでOK）\n' +
+    '3.［選択中の行を診断］を実行すると、貼り付けた回答も集計されます\n\n' +
+    '※ ログインしていない状態やシークレットウィンドウで聞くと、一般の人に近い回答になります。');
+}
+
 function menuCheckKeys() {
   const lines = [
-    ['ANTHROPIC_API_KEY', 'Claude（必須）'],
-    ['OPENAI_API_KEY', 'ChatGPT（任意）'],
-    ['GEMINI_API_KEY', 'Gemini（任意）'],
-    ['PERPLEXITY_API_KEY', 'Perplexity（任意）']
+    ['ANTHROPIC_API_KEY', 'Claude（有料）'],
+    ['OPENAI_API_KEY', 'ChatGPT（有料）'],
+    ['GEMINI_API_KEY', 'Gemini（無料枠あり）'],
+    ['PERPLEXITY_API_KEY', 'Perplexity（有料）']
   ].map(function (k) { return (getOptionalProp_(k[0]) ? '✔ ' : '− ') + k[1] + ' … ' + k[0]; });
-  SpreadsheetApp.getUi().alert('APIキーの設定状況\n\n' + lines.join('\n') +
+  const b = llmBackend_();
+  const mode = b === 'claude' ? '分析・レポート: Claude' : b === 'gemini' ? '分析・レポート: Gemini（無料枠）'
+    : '完全無料モード（ルール判定＋テンプレートのレポート。AIでの見え方は手動貼り付けで計測）';
+  SpreadsheetApp.getUi().alert('APIキーの設定状況\n\n' + lines.join('\n') + '\n\n現在のモード: ' + mode +
     '\n\n設定: Apps Scriptエディタ →［プロジェクトの設定］→［スクリプト プロパティ］');
 }

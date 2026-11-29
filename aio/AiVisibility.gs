@@ -44,7 +44,7 @@ function getActiveProviders_() {
  */
 function askAllProviders_(queries) {
   const providers = getActiveProviders_();
-  if (!providers.length) throw new Error('ANTHROPIC_API_KEY が未設定です。');
+  if (!providers.length) return []; // APIキーなし → 手動で貼り付けた回答だけで診断
 
   const jobs = [];
   providers.forEach(function (p) {
@@ -256,7 +256,7 @@ function textMentions_(text, name, host) {
 }
 
 /**
- * 回答を Claude で分析し、診断先の言及・順位・正確さと、挙がった競合を抽出する。
+ * 回答を分析し（AIのAPIキーがあればAI、無ければルールで判定）、診断先の言及・順位・正確さと、挙がった競合を抽出する。
  */
 function analyzeAnswers_(input, site, answers) {
   const valid = answers.filter(function (a) { return !a.error && a.text; });
@@ -266,7 +266,9 @@ function analyzeAnswers_(input, site, answers) {
   }).join('\n\n');
 
   let extracted = { results: [] };
-  if (valid.length) {
+  if (valid.length && !llmBackend_()) {
+    extracted = analyzeAnswersByRule_(input, site, valid);
+  } else if (valid.length) {
     const schema = {
       type: 'object',
       properties: {
@@ -312,7 +314,7 @@ function analyzeAnswers_(input, site, answers) {
       '\nHPのタイトル: ' + site.title + '\nHPの説明文: ' + site.description +
       '\nHPの本文抜粋: ' + site.textSample.slice(0, 800) +
       '\n\n## AIの回答（index は「回答N」の N）\n' + items;
-    extracted = callClaudeJson_(system, user, schema, 'low');
+    extracted = llmJson_(system, user, schema, 'low');
   }
 
   const byIndex = {};
@@ -345,4 +347,103 @@ function analyzeAnswers_(input, site, answers) {
     .sort(function (a, b) { return b.count - a.count; });
 
   return { answers: answers, valid: valid, competitorRanking: competitorRanking };
+}
+
+// ---------------- 手動で貼り付けた回答（無料） ----------------
+
+/**
+ * 「AI回答貼り付け」シートから、この会社の回答を読み込む。
+ * 無料版の ChatGPT / Gemini / GoogleのAIによる概要 などに手で質問し、回答を貼り付けたもの。
+ */
+function readManualAnswers_(input) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(AIO.MANUAL_SHEET_NAME);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getValues();
+  return values
+    .filter(function (r) { return String(r[0]).trim() === input.name && String(r[4]).trim(); })
+    .map(function (r, i) {
+      const text = String(r[4]).trim();
+      const urls = text.match(/https?:\/\/[^\s)\]」』>"']+/g) || [];
+      return {
+        provider: String(r[1]).trim() || '手動', queryId: 'M' + (i + 1), query: String(r[3]).trim(),
+        qtype: String(r[2]).indexOf('指名') >= 0 ? 'brand' : 'recommend',
+        text: text, sources: dedupeSources_(urls.map(function (u) { return { url: u, title: '' }; })), error: ''
+      };
+    });
+}
+
+/** 診断する会社の質問を「AI回答貼り付け」シートに書き出す。 */
+function writeManualQuestions_(input) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(AIO.MANUAL_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(AIO.MANUAL_SHEET_NAME);
+    sheet.getRange(1, 1, 1, 5).setValues([['会社名', 'AI', '種類', '質問（コピーしてAIに聞く）', '回答（ここに貼り付け）']])
+      .setFontWeight('bold').setBackground('#e8f0fe');
+    sheet.setFrozenRows(1);
+    [160, 150, 60, 380, 500].forEach(function (w, i) { sheet.setColumnWidth(i + 1, w); });
+  }
+  const rows = [];
+  buildQueries_(input).forEach(function (q) {
+    AIO.MANUAL_AIS.forEach(function (ai) {
+      rows.push([input.name, ai, q.type === 'brand' ? '指名' : '推薦', q.text, '']);
+    });
+  });
+  sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, 5).setValues(rows).setWrap(true).setVerticalAlignment('top');
+  return rows.length;
+}
+
+// ---------------- ルールによる判定（AIを使わない・無料） ----------------
+
+const UNKNOWN_PHRASES = /見つかりません|見当たりません|情報がありません|情報は(ありません|限られ)|わかりません|分かりません|確認できません|存じません|把握していません|特定できません/;
+const GENERIC_WORDS = /ポイント|特徴|おすすめ|オススメ|選び方|まとめ|注意|料金|費用|価格|口コミ|評判|メリット|デメリット|比較|理由|サービス|対応|実績|結論|概要|参考|ランキング|エリア|地域|一覧|確認|相談|注意点|その他|補足|方法|ステップ|チェック|質問|回答/;
+
+function analyzeAnswersByRule_(input, site, valid) {
+  return {
+    results: valid.map(function (a, i) {
+      const names = extractListedNames_(a.text, input.industry);
+      const mentioned = textMentions_(a.text, input.name, site.host);
+      let pos = 0;
+      names.forEach(function (n, k) { if (!pos && textMentions_(n, input.name, '')) pos = k + 1; });
+      let knowledge = 'unknown';
+      if (mentioned && !UNKNOWN_PHRASES.test(a.text)) {
+        const related = (input.area && a.text.indexOf(input.area.replace(/[都道府県市区町村]$/, '')) >= 0) ||
+          a.text.indexOf(input.industry) >= 0;
+        knowledge = related ? 'accurate' : 'partial';
+      }
+      const urls = (a.text.match(/https?:\/\/[^\s)\]」』>"']+/g) || []);
+      return {
+        index: i,
+        target_mentioned: mentioned,
+        target_position: pos,
+        target_knowledge: knowledge,
+        sentiment: mentioned ? 'neutral' : 'none',
+        competitors: names.map(function (n) {
+          const u = urls.filter(function (x) { return x.indexOf(n) >= 0; })[0] || '';
+          return { name: n, url: u };
+        })
+      };
+    })
+  };
+}
+
+/** 箇条書き・番号付き・太字から会社名/店名らしきものを抜き出す。 */
+function extractListedNames_(text, industry) {
+  const out = [];
+  function push(n) {
+    n = String(n || '').replace(/^[「『【\[]|[」』】\]]$/g, '').trim();
+    if (n.length < 2 || n.length > 30 || GENERIC_WORDS.test(n) || /^https?:/.test(n)) return;
+    if (out.indexOf(n) < 0) out.push(n);
+  }
+  // 番号付き・見出しの項目は会社名として扱い、ただの箇条書きは「会社名らしい」ものだけ拾う
+  const bizLike = new RegExp((industry ? industry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '|' : '') +
+    '株式会社|有限会社|合同会社|会社|店|院|所|社|堂|屋|館|建設|工務店|ホーム|ハウス|住宅|クリニック|事務所|サロン|スタジオ|センター|[ァ-ヶー]{4,}|[A-Za-z]{3,}');
+  String(text).split(/\r?\n/).forEach(function (line) {
+    const m = line.match(/^\s*(?:(\d+[.)．、]|#{1,4})|[-*・●■◆▶])\s*(?:\*\*)?([^*：:（(|｜\-–—、。]{2,40})/);
+    if (m && (m[1] || bizLike.test(m[2]))) push(m[2].trim());
+  });
+  const re = /\*\*([^*\n]{2,30})\*\*/g;
+  let b;
+  while ((b = re.exec(text)) !== null) push(b[1].replace(/[：:]$/, ''));
+  return out.slice(0, 15);
 }

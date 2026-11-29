@@ -81,7 +81,7 @@ function judgeAi_(analysis) {
     const pos = hit.filter(function (a) { return a.position > 0; }).map(function (a) { return a.position; });
     const ratio = hit.length / rec.length;
     out.aiRecommend = {
-      status: ratio >= 0.5 ? 'pass' : ratio > 0 ? 'partial' : 'fail', ratio: ratio,
+      status: ratio >= 0.75 ? 'pass' : ratio > 0 ? 'partial' : 'fail', ratio: ratio,
       detail: '推薦系の質問 ' + rec.length + '回中 ' + hit.length + '回で名前が挙がった' +
         (pos.length ? '（平均 ' + (pos.reduce(function (s, x) { return s + x; }, 0) / pos.length).toFixed(1) + '番目）' : '')
     };
@@ -139,8 +139,18 @@ function scoreAll_(site, analysis) {
     byCategory[it.category].points += it.points;
     byCategory[it.category].max += it.max;
   });
-  const total = items.reduce(function (s, it) { return s + it.points; }, 0);
-  return { total: total, byCategory: byCategory, items: items, rank: rankOf_(total) };
+  // AIの回答が1件も無いとき（APIキーなし・貼り付けなし）は AI認知を「未計測」とし、60点満点で評価
+  const aiMeasured = analysis.valid.length > 0;
+  const scored = aiMeasured ? items : items.filter(function (it) { return it.category !== 'AI認知'; });
+  if (!aiMeasured) delete byCategory['AI認知'];
+  const total = scored.reduce(function (s, it) { return s + it.points; }, 0);
+  const max = scored.reduce(function (s, it) { return s + it.max; }, 0);
+  return {
+    total: total, max: max, aiMeasured: aiMeasured, label: total + ' / ' + max + (aiMeasured ? '' : '（AI認知は未計測）'),
+    byCategory: byCategory, items: scored,
+    rank: aiMeasured ? rankOf_(Math.round(total / max * 100))
+      : rankOf_(Math.round(total / max * 100)).charAt(0) + '（HP・情報面の評価。AIでの見え方は未計測）'
+  };
 }
 
 function rankOf_(total) {

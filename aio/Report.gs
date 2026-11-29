@@ -9,7 +9,7 @@
 function generateReportText_(input, site, analysis, score, actions, competitors, gaps) {
   const data = {
     診断対象: { 会社名: input.name, HP: site.finalUrl, 業種: input.industry, エリア: input.area || '指定なし' },
-    AIOスコア: score.total + ' / 100（' + score.rank + '）',
+    AIOスコア: score.label + '（' + score.rank + '）',
     カテゴリ別: Object.keys(score.byCategory).map(function (k) {
       return k + ': ' + score.byCategory[k].points + ' / ' + score.byCategory[k].max;
     }),
@@ -54,13 +54,78 @@ function generateReportText_(input, site, analysis, score, actions, competitors,
     '## 7. 診断について（AIの回答は変動すること、LIB独自基準のスコアであること）\n\n' +
     '診断データ:\n' + JSON.stringify(data, null, 1);
 
-  const json = callClaude_({
-    max_tokens: 16000,
-    system: system,
-    output_config: { effort: 'medium' },
-    messages: [{ role: 'user', content: user }]
+  if (!llmBackend_()) return templateReport_(input, site, analysis, score, actions, competitors, gaps);
+  return llmText_(system, user, 'medium');
+}
+
+/** AIを使わずに、診断データからレポート本文を組み立てる（完全無料モード）。 */
+function templateReport_(input, site, analysis, score, actions, competitors, gaps) {
+  const L = [];
+  const weak = score.items.filter(function (it) { return it.status === 'fail'; });
+  const good = score.items.filter(function (it) { return it.status === 'pass'; });
+  L.push('# AIO簡易診断レポート：' + input.name);
+  L.push('## 1. 総評');
+  L.push('AIOスコアは ' + score.label + '、判定は ' + score.rank + ' です。');
+  L.push('チェックした' + score.items.length + '項目のうち、できている項目が' + good.length + '、できていない項目が' + weak.length + 'あります。');
+  if (actions.length) L.push('最初に取り組むべきは「' + actions[0].label + '」です。');
+
+  L.push('## 2. スコア');
+  Object.keys(score.byCategory).forEach(function (k) {
+    L.push('- ' + k + '：' + score.byCategory[k].points + ' / ' + score.byCategory[k].max + '点');
   });
-  return claudeText_(json);
+  if (!score.aiMeasured) {
+    L.push('- AI認知：未計測（「AI回答貼り付け」シートにAIの回答を貼ると計測できます）');
+  }
+
+  L.push('## 3. AIでの見え方');
+  if (score.aiMeasured) {
+    score.items.filter(function (it) { return it.category === 'AI認知'; }).forEach(function (it) {
+      L.push('- ' + it.label + '：' + it.detail);
+    });
+    if (analysis.competitorRanking.length) {
+      L.push('- AIの回答によく出る同業他社：' + analysis.competitorRanking.slice(0, 5).map(function (c) {
+        return c.name + '（' + c.count + '回）';
+      }).join('、'));
+    }
+  } else {
+    L.push('今回はAIへの質問を行っていません。');
+  }
+
+  L.push('## 4. 競合と比べて足りないこと');
+  if (!competitors.length) L.push('比較した競合はありません（入力シートのE列に競合のURLを入れると比較できます）。');
+  competitors.forEach(function (c) {
+    L.push('- ' + c.name + '：' + (c.site ? 'HPの点数 ' + c.siteScore + ' / 60点（自社 ' + siteOnlyScore_(site) + '点）' : 'HPを取得できませんでした'));
+  });
+  if (gaps.length) {
+    gaps.forEach(function (g) { L.push('- 「' + g.label + '」は ' + g.better.join('、') + ' はできているが、自社はできていません。'); });
+  } else if (competitors.length) {
+    L.push('- HPの項目で、競合に負けているものはありませんでした。');
+  }
+
+  L.push('## 5. まずやること TOP3');
+  actions.slice(0, 3).forEach(function (a, i) {
+    L.push((i + 1) + '. ' + a.label + '（難易度：' + a.effort + (a.behindCompetitor ? '・競合に負けている' : '') + '）');
+    L.push('  - 現状：' + a.detail);
+    L.push('  - やること：' + a.fix);
+  });
+
+  L.push('## 6. 3ヶ月の改善ロードマップ');
+  const plan = [
+    ['1ヶ月目（すぐできる基本の整備）', actions.filter(function (a) { return a.effort === '簡単'; })],
+    ['2ヶ月目（AIに伝わる情報づくり）', actions.filter(function (a) { return a.effort === '中'; })],
+    ['3ヶ月目以降（継続的な取り組み）', actions.filter(function (a) { return a.effort === '重'; })]
+  ];
+  plan.forEach(function (p) {
+    L.push('### ' + p[0]);
+    if (!p[1].length) L.push('- 該当なし');
+    p[1].forEach(function (a) { L.push('- ' + a.label + '：' + a.fix); });
+  });
+
+  L.push('## 7. 診断について');
+  L.push('- スコアはLIB独自の基準による簡易評価です。');
+  L.push('- AIの回答は質問のたびに変わるため、AIでの見え方は傾向としてご覧ください。');
+  L.push('- HPのチェックはトップページを中心に行っています。');
+  return L.join('\n');
 }
 
 /** 詳細シートを作成してシート名を返す。 */
@@ -81,7 +146,7 @@ function writeDetailSheet_(input, site, analysis, score, actions, competitors, g
 
   add(['AIO簡易診断：' + input.name], true);
   add(['HP', site.finalUrl, '業種', input.industry, 'エリア', input.area || '']);
-  add(['AIOスコア', score.total + ' / 100', '判定', score.rank]);
+  add(['AIOスコア', score.label, '判定', score.rank]);
   Object.keys(score.byCategory).forEach(function (k) {
     add([k, score.byCategory[k].points + ' / ' + score.byCategory[k].max]);
   });

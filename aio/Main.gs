@@ -26,7 +26,7 @@ function diagnoseRow(row) {
   SpreadsheetApp.flush();
 
   const site = auditSite_(input.url);
-  const answers = askAllProviders_(buildQueries_(input));
+  const answers = askAllProviders_(buildQueries_(input)).concat(readManualAnswers_(input));
   const analysis = analyzeAnswers_(input, site, answers);
   const competitors = auditCompetitors_(input, analysis, site);
   const gaps = competitorGaps_(site, competitors);
@@ -45,14 +45,14 @@ function diagnoseRow(row) {
     console.error(e.stack);
   }
 
-  sheet.getRange(row, c.SCORE).setValue(score.total);
+  sheet.getRange(row, c.SCORE).setValue(score.aiMeasured ? score.total : score.label);
   sheet.getRange(row, c.TOP_ACTION).setValue(actions.slice(0, 3).map(function (a, i) {
     return (i + 1) + '. ' + a.label;
   }).join('\n'));
   sheet.getRange(row, c.REPORT).setValue(docUrl);
   sheet.getRange(row, c.DETAIL).setValue(detailName);
   setStatus_(sheet, row, AIO.STATUS.DONE);
-  return { score: score.total, detail: detailName, report: docUrl };
+  return { score: score.label, detail: detailName, report: docUrl };
 }
 
 /** ステータスが空 or 「未診断」の行を順に診断（時間切れ前に止める）。 */

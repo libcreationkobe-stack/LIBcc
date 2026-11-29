@@ -1,16 +1,22 @@
 /**
  * AIO（AI検索最適化）簡易診断ツール — 設定
  *
- * APIキーは「スクリプト プロパティ」に保存します（コードに直接書かない）。
- *   ANTHROPIC_API_KEY  … 必須。Claude（Web検索での回答・分析・レポート作成）
- *   OPENAI_API_KEY     … 任意。ChatGPT（Web検索）での言及チェック
- *   GEMINI_API_KEY     … 任意。Gemini（Google検索連携）での言及チェック
- *   PERPLEXITY_API_KEY … 任意。Perplexity での言及チェック
- * 任意のキーは、設定されているAIだけ自動で診断に加わります。
+ * APIキーは「スクリプト プロパティ」に保存します（コードに直接書かない）。すべて任意です。
+ *   （なし）           … 完全無料。HPチェック・競合比較・優先順位・テンプレートのレポート。
+ *                        AIでの見え方は「AI回答貼り付け」シートに手で貼った回答から集計
+ *   GEMINI_API_KEY     … 無料枠あり。Gemini（Google検索連携）で自動質問＋分析・レポート作成
+ *   ANTHROPIC_API_KEY  … 有料。Claude（Web検索）で自動質問＋分析・レポート作成（最も高品質）
+ *   OPENAI_API_KEY     … 有料。ChatGPT（Web検索）での自動質問
+ *   PERPLEXITY_API_KEY … 有料。Perplexity での自動質問
+ * 設定されているAIだけが自動で診断に加わります。
  */
 const AIO = {
   // 入力シート名
   SHEET_NAME: 'AIO診断',
+
+  // 手動でAIに聞いた回答を貼り付けるシート名と、質問を作るAIの一覧（無料で使う場合）
+  MANUAL_SHEET_NAME: 'AI回答貼り付け',
+  MANUAL_AIS: ['ChatGPT', 'Gemini', 'Google（AIによる概要）'],
 
   // レポート(Googleドキュメント)を保存する Drive フォルダ名（自動作成）
   REPORT_FOLDER_NAME: 'AIO診断レポート',
