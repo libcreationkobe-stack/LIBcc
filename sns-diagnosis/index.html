@@ -330,7 +330,7 @@ ${M.items.map(([a,b])=>`   - ${a}：${b}`).join('\n')}
 5. プロフィール改善案・固定投稿・発信テーマは、この${f.mode==='saiyo'?'会社の魅力と募集職種':'店の強みとエリア'}を使って、そのまま使える具体的な文面にする。固定投稿は${M.pins}。導線は ${M.funnel} の4段階。深度は ${M.depth}。
 6. 掛け合わせ（cross）は「ジャンル × 切り口」で3〜4件。同業で伸びている型と、別ジャンルから持ち込める型を混ぜる。
 7. 参考アカウント（benchmarks）は「どんなアカウントを探すべきか」の型で書く。実在アカウント名は、Web調査メモに載っているものだけ examples に入れ、URLを付ける。メモにない名前は書かない（examples は空配列でよい）。
-8. 文章は短く。reason・why・fix は各60字以内、themes は6〜8件。JSONの文字列の中で改行するときは \\n と書く。
+8. 文章は短く。reason・why・fix は各60字以内、themes は6〜8件。JSONの文字列の中で改行するときは \\n と書く。文章の中で言葉を括るときは " ではなく「」を使う。
 9. 口調はプロのSNSマーケターのフランクな話し言葉（「〜だと思う」「〜したい」「〜がもったいない」）。日本語。
 
 # 出力
@@ -407,10 +407,18 @@ if(t&&err?.code!=='cancelled'){const dd=document.createElement('details');dd.id=
 $('#stop').onclick=()=>ctl?.abort();
 
 function fixJSON(s){
+const OPEN='"\u201c\u201d',DELIM=',:}]';
 let o='',q=false,bs=false;const st=[];
-for(const c of s){
-if(q){if(bs){bs=false;o+=c;continue}if(c==='\\'){bs=true;o+=c;continue}if(c==='"'){q=false;o+=c;continue}if(c==='\n'){o+='\\n';continue}if(c==='\r')continue;if(c==='\t'){o+='\\t';continue}o+=c;continue}
-if(c==='"')q=true;else if(c==='{'||c==='[')st.push(c==='{'?'}':']');else if(c==='}'||c===']')st.pop();
+const next=i=>{for(let j=i+1;j<s.length;j++){const c=s[j];if(!/\s/.test(c))return c}return ''};
+for(let i=0;i<s.length;i++){const c=s[i];
+if(q){
+if(bs){bs=false;o+=c;continue}
+if(c==='\\'){bs=true;o+=c;continue}
+if(OPEN.includes(c)){const n=next(i);if(n===''||DELIM.includes(n)){q=false;o+='"'}else o+='\\"';continue}
+if(c==='\n'){o+='\\n';continue}if(c==='\r')continue;if(c==='\t'){o+='\\t';continue}
+o+=c;continue}
+if(OPEN.includes(c)){q=true;o+='"';continue}
+if(c==='{'||c==='[')st.push(c==='{'?'}':']');else if(c==='}'||c===']')st.pop();
 o+=c}
 if(q)o+='"';
 o=o.replace(/[,:\s]+$/,'');
@@ -418,7 +426,7 @@ while(st.length)o+=st.pop();
 return o.replace(/,\s*([}\]])/g,'$1');
 }
 function parseJSON(t){
-let s=String(t||'').replace(/[“”]/g,'"');
+let s=String(t||'');
 const f=s.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/);if(f&&f[1].includes('{'))s=f[1];
 const a=s.indexOf('{');if(a<0)return null;
 const b=s.lastIndexOf('}');
