@@ -187,6 +187,21 @@ td input.cell { width: 92px; text-align: right; background: var(--field); border
 .gplan .gnow { background: var(--accent-soft); }
 .gplan small.gact { display: block; margin-top: 4px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
 .gplan b.ok, .panel b.ok { color: var(--good, #1a7f37); } .gplan b.ng, .panel b.ng { color: var(--bad, #c62828); }
+.rm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.rm-tile { display: grid; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.rm-tile .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+.rm-x { font-family: var(--display); font-size: 44px; line-height: 1; color: var(--accent); }
+@media (max-width: 640px) { .rm-tile { padding: 12px 14px; } .rm-x { font-size: 34px; } }
+.rm-x small { font-size: 16px; margin-left: 2px; }
+.rm-flow { font-size: 13px; font-variant-numeric: tabular-nums; }
+.rm-goal { font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 2px; }
+.rm-goal b { color: var(--ink); }
+.rm-tbl small.rm-sub { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.rm-tbl em { font-style: normal; font-weight: 700; } .rm-tbl em.ok { color: var(--good); } .rm-tbl em.mid { color: var(--accent); } .rm-tbl em.ng { color: var(--bad); }
+.rm-tbl .rm-fut { background: var(--accent-soft); } .rm-tbl .rm-tg { color: var(--muted); font-weight: 600; }
+html.demo [data-act$="Pdf"] { display: none !important; }
+.demo-bar { display: flex; gap: 10px; align-items: center; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--ink); border-radius: var(--radius); padding: 8px 12px; font-size: 12.5px; margin-bottom: 16px; }
+.demo-bar b { background: var(--accent); color: #fff; font-size: 10.5px; letter-spacing: .08em; padding: 2px 7px; border-radius: 3px; }
 td input.cell::placeholder { color: var(--muted); opacity: .7; }
 tr.now td { background: var(--accent-soft); }
 
@@ -705,6 +720,9 @@ details.bill > summary::-webkit-details-marker { display: none; }
 <script>
 (function () {
 'use strict';
+// DEMO is switched on only in the generated demo.html (fictional data, no cloud, no office pages)
+const DEMO = false;
+const DEMO_START = null; // e.g. { view: 'report', ver: 'attract' } in a generated demo page
 
 /* ================= icons ================= */
 const ic = p => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
@@ -802,7 +820,7 @@ const HEARING = [
 ];
 
 /* ================= state ================= */
-const KEY = 'orange-insight-v2';
+const KEY = DEMO ? 'orange-insight-demo' : 'orange-insight-v2';
 function uid() { return Math.random().toString(36).slice(2, 9); }
 function defaultBrand() {
   return { appName: 'ORANGE INSIGHT.', catch: '数字を、次の一手に。', h1: 'MAKE IT', h2: 'COUNT.', company: '', logo: '', theme: 'white-orange', custom: {}, display: 'Anton', body: 'Noto Sans JP', radius: 6, density: 'normal', footer: 'LESS NOISE. MORE IMPACT.' };
@@ -889,16 +907,76 @@ function seed() {
   };
   return s;
 }
+// demo: the built-in sample re-told as "3 months of operation" (month 1-3 actuals, targets up to month 6)
+// for prospects; latest month with data = last month. Commit rate in month 3 lands around 80%.
+function demoSeed() {
+  const d = new Date(), last = d.getFullYear() * 12 + d.getMonth() - 1, off = last - (2026 * 12 + 9);
+  const sh = (y, m) => { const t = +y * 12 + (+m - 1) + off; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); };
+  const s = JSON.parse(JSON.stringify(seed()).replace(/\b(20\d\d)-(0[1-9]|1[0-2])(?:-(\d\d))?\b/g, (x, y, m, dd) => sh(y, m) + (dd ? '-' + String(Math.min(+dd, 28)).padStart(2, '0') : '')));
+  const M = i => sh(2026, 10 + i); // M(0) = month 3 (last month), M(-3) = before operation, M(3) = month 6
+  const L = M(0), a = s.clients[0].id, cl = s.clients[0];
+  cl.since = M(-2); cl.name = '株式会社サンプルホーム'; cl.industry = '住宅・工務店'; cl.contact = '代表取締役'; cl.insta = '@sample_home';
+  const ser = (o, from) => o[Object.keys(o)[0]].map((_, i) => { const r = { month: M(from + i) }; Object.keys(o).forEach(k => { if (o[k][i] !== null) r[k] = o[k][i]; }); return r; });
+  const FOL = { followers: [1200, 1650, 2180, 2760], followerGrowth: [20, 450, 530, 580] };
+  // 採用: before -> month 1..3
+  const keep4 = list => (list || []).filter(r => r.month >= M(-3) && r.month <= L);
+  Object.keys(s.records[a].recruit).forEach(ch => { s.records[a].recruit[ch] = keep4(s.records[a].recruit[ch]); });
+  s.records[a].recruit.instagram = ser(Object.assign({
+    impressions: [15000, 62000, 98000, 135000], reach: [9800, 38000, 61000, 84000], profileViews: [420, 1350, 2100, 2900], linkTaps: [18, 70, 118, 165],
+    line: [2, 9, 16, 24], entry: [0, 2, 3, 5], interview: [0, 1, 2, 3], hire: [0, 0, 1, 1], interactions: [900, 3100, 4600, 6200],
+    storyViews: [620, 1900, 2600, 3500], storyCompletion: [48, 55, 60, 63], storyRate: [3.0, 4.8, 6.1, 7.2],
+    reachF: [null, 9000, 12500, 16800], reachN: [null, 29000, 48500, 67200]
+  }, FOL), -3);
+  s.goals[a].recruit = {};
+  const GR = { reach: [45000, 70000, 105000, 125000, 150000, 180000], profileViews: [1500, 2500, 3500, 4300, 5000, 6000], line: [10, 20, 30, 38, 45, 55], entry: [2, 4, 7, 7, 8, 10], interview: [1, 2, 4, 4, 5, 6], hire: [null, 1, 1, 1, 2, 2], followers: [1800, 2400, 3400, 3800, 4500, 5200] };
+  for (let i = 0; i < 6; i++) { const g = {}; Object.keys(GR).forEach(k => { if (GR[k][i] !== null) g[k] = GR[k][i]; }); s.goals[a].recruit[M(-2 + i)] = g; }
+  s.targets[a] = { recruit: { rp: 2.5, pl: 1, le: 10, ei: 25, ih: 50 }, attract: { rp: 2.5, pl: 1.5, le: 25, ei: 50, ih: 30 } };
+  s.notes[a] = { recruit: { [L]: { summary: '運用開始から3ヶ月で、リーチは運用前の約8.6倍（9,800→84,000）、LINE登録は2件→24件に。今月はエントリー5件・採用1名が決まりました。', outlook: '面接への移行が目標に届いていないため、LINEで「職場見学会」の案内を毎週配信します。6ヶ月目にリーチ18万・エントリー10件をめざします。' } } };
+  (s.posts[a].recruit || []).forEach(p => { if (p.type === 'story') { p.views = Math.round(p.views * 0.2); p.reach = Math.round(p.reach * 0.2); p.completions = Math.round(p.completions * 0.2); } });
+  // 集客: same account, the customer side
+  s.records[a].attract = {
+    instagram: ser(Object.assign({
+      impressions: [22000, 88000, 142000, 196000], reach: [12000, 52000, 83000, 118000], profileViews: [380, 1200, 1900, 2650], linkTaps: [15, 85, 150, 230],
+      line: [3, 14, 25, 38], entry: [1, 4, 7, 11], interview: [0, 2, 4, 6], hire: [0, 0, 1, 2], interactions: [1100, 4200, 6900, 9800],
+      storyViews: [560, 2100, 3400, 4900], storyCompletion: [50, 57, 61, 66], storyRate: [3.1, 5.2, 6.4, 7.6], callTaps: [2, 9, 15, 22], routeTaps: [3, 12, 19, 27],
+      reachF: [null, 11000, 15500, 21000], reachN: [null, 41000, 67500, 97000]
+    }, FOL), -3),
+    meta: ser({ impressions: [42000, 61000, 78000], reach: [26000, 37000, 47000], clicks: [480, 690, 910], linkTaps: [410, 600, 820], spend: [50000, 60000, 60000], results: [7, 11, 16] }, -2)
+  };
+  s.goals[a].attract = {};
+  const GA = { impressions: [100000, 160000, 240000, 300000, 360000, 420000], reach: [60000, 95000, 145000, 180000, 215000, 250000], profileViews: [1300, 2200, 3200, 3800, 4400, 5000], linkTaps: [100, 180, 290, 350, 420, 500], line: [15, 28, 45, 55, 65, 80], storyRate: [5.5, 7, 9.5, 10, 11, 12], entry: [4, 7, 14, 16, 18, 20], hire: [null, 1, 3, 3, 4, 4] };
+  for (let i = 0; i < 6; i++) { const g = {}; Object.keys(GA).forEach(k => { if (GA[k][i] !== null) g[k] = GA[k][i]; }); s.goals[a].attract[M(-2 + i)] = g; }
+  s.demo[a].attract = JSON.parse(JSON.stringify(s.demo[a].recruit));
+  const PA = (type, dd, caption, o) => Object.assign({ id: 'sma_' + type + dd, type, date: L + '-' + dd, month: L, caption, permalink: '' }, o);
+  s.posts[a].attract = [
+    PA('reel', '02', '【ルームツアー】30坪の平屋、家事ラク動線', { views: 28400, reach: 19200, likes: 512, comments: 18, saves: 336, shares: 41, follows: 88 }),
+    PA('reel', '07', '建てた人に聞いた「やってよかった」5選', { views: 19600, reach: 13900, likes: 368, comments: 11, saves: 248, shares: 22, follows: 51 }),
+    PA('reel', '13', '収納づくり 失敗しないコツ', { views: 14800, reach: 10100, likes: 271, comments: 6, saves: 204, shares: 15, follows: 32 }),
+    PA('reel', '18', '見学会の様子をダイジェストで', { views: 9400, reach: 6800, likes: 163, comments: 4, saves: 62, shares: 6, follows: 17 }),
+    PA('reel', '24', '土地探しから入居までの流れ', { views: 8900, reach: 6300, likes: 151, comments: 9, saves: 117, shares: 8, follows: 14 }),
+    PA('feed', '05', '完成見学会のお知らせ', { views: 3900, reach: 2700, likes: 96, comments: 4, saves: 31, shares: 3 }),
+    PA('feed', '20', '施工事例：吹き抜けのあるリビング', { views: 3400, reach: 2400, likes: 118, comments: 2, saves: 58, shares: 2 }),
+    PA('story', '03', '見学会の予約はLINEから', { views: 236, reach: 214, completions: 160, replies: 3, shares: 0, linkClicks: 46 }),
+    PA('story', '09', '質問箱：住宅ローンのこと', { views: 248, reach: 222, completions: 171, replies: 9, shares: 0, linkClicks: 12 }),
+    PA('story', '14', '現場レポート：上棟しました', { views: 182, reach: 166, completions: 118, replies: 2, shares: 0, linkClicks: 4 }),
+    PA('story', '21', 'アンケート：理想の間取りは？', { views: 231, reach: 207, completions: 158, replies: 15, shares: 0, linkClicks: 8 }),
+    PA('story', '26', '来月の見学会 残り3枠', { views: 214, reach: 193, completions: 149, replies: 4, shares: 0, linkClicks: 38 })
+  ];
+  s.notes[a].attract = { [L]: { summary: '運用開始から3ヶ月で、インプレッションは運用前の約8.9倍（22,000→196,000）、LINE登録は3件→38件に。今月は問い合わせ11件・成約2件につながりました。', outlook: 'リンクタップとストーリーズ閲覧率が目標の8割にとどまったため、ストーリーズで見学会の予約導線を毎週出します。6ヶ月目にインプレッション42万・LINE登録80件をめざします。' } };
+  s.sims[a] = {};
+  if (DEMO_START && DEMO_START.ver) s.ver = DEMO_START.ver;
+  return s;
+}
 const store = {
   get() { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && v.v === 2 ? v : null; } catch (e) { return null; } },
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
-let S = store.get() || seed();
+let S = DEMO ? demoSeed() : (store.get() || seed());
 S.brand = Object.assign(defaultBrand(), S.brand || {});
 if (S.brand.appName === 'ATTRIA.') S.brand.appName = 'ORANGE INSIGHT.';
 ['records', 'demo', 'notes', 'targets', 'tasks', 'goals', 'posts', 'sims', 'briefs', 'timing', 'plans'].forEach(k => S[k] = S[k] || {});
 S.drive = Object.assign({ folder: 'ATTRIA取り込み', imported: {}, log: [] }, S.drive || {});
-(() => { try { const pf = JSON.parse(localStorage.getItem('orange-insight-prefs')) || {}; if (pf.current) S.current = pf.current; if (pf.ver) S.ver = pf.ver; if (pf.month !== undefined) S.month = pf.month; } catch (e) { /* no saved preferences */ } })();
+(() => { try { const pf = JSON.parse(localStorage.getItem(DEMO ? 'orange-insight-demo-prefs' : 'orange-insight-prefs')) || {}; if (pf.current) S.current = pf.current; if (pf.ver) S.ver = pf.ver; if (pf.month !== undefined) S.month = pf.month; } catch (e) { /* no saved preferences */ } })();
 /* ================= shared storage (artifact db) =================
    Outside claude.ai (the file opened directly) everything stays in this browser's localStorage.
    Inside claude.ai the team shares one database:
@@ -908,7 +986,7 @@ S.drive = Object.assign({ folder: 'ATTRIA取り込み', imported: {}, log: [] },
      posts/<id>~<ver>~<YYYY-MM>   posts of one month
      blobs/<hash>        images (logo, thumbnails) kept out of the other documents
    Each viewer's own choices (client on screen, month, ...) stay in their browser. */
-const PREF_KEY = 'orange-insight-prefs';
+const PREF_KEY = DEMO ? 'orange-insight-demo-prefs' : 'orange-insight-prefs';
 const CLIENT_KEYS = ['records', 'demo', 'notes', 'targets', 'tasks', 'goals', 'sims', 'briefs', 'timing', 'plans'];
 const cloud = { rev: {}, wroteAt: {}, db: null, user: null, canWrite: true, last: {}, timer: null, inflight: 0, applyPending: false, renderPending: false, remote: { meta: null, clients: {}, posts: {}, blobs: {}, drive: null }, status: '', myBlobs: new Set(), loaded: false };
 function defaultDrive() { return { folder: 'ATTRIA取り込み', imported: {}, log: [] }; }
@@ -1022,6 +1100,7 @@ function save(msg) {
 window.addEventListener('pagehide', () => { if (cloud.timer) { clearTimeout(cloud.timer); flush(); } });
 document.addEventListener('focusout', () => setTimeout(() => { if (cloud.renderPending && !editingNow()) { cloud.renderPending = false; render(); } }, 0));
 async function cloudInit() {
+  if (DEMO) return;
   if (!window.claude || typeof window.claude.use !== 'function') return;
   const db = await Promise.resolve(window.claude.use('db')).catch(() => null);
   if (!db) return;
@@ -1138,6 +1217,44 @@ function commitChart(m) {
   const ser = [{ name: ln + ' 実績', values: cms.map(c => pick(c).actual), kind: 'bar', c: 0 }, { name: ln + ' 目標', values: cms.map(c => pick(c).goal), kind: 'line', c: 1, dash: true }, { name: '総合コミット率', values: cms.map(c => c.overall), kind: 'line', axis: 'R', c: 4 }];
   return legend(ser) + '<div class="chart">' + (chart({ labels: ms.map(mShort), series: ser }) || emptyBox('データがありません', '月次データと目標を入力すると表示されます', I.target)) + '</div>';
 }
+// 6-month roadmap: the plan's first month = earliest month (within the last 6) that has a monthly goal
+function roadmapPlan(m) {
+  const gs = ((S.goals[S.current] || {})[S.ver]) || {};
+  const set = Object.keys(gs).filter(x => x <= m && x >= addMonth(m, -5) && Object.values(gs[x] || {}).some(isNum)).sort();
+  if (!set.length) return null;
+  const start = set[0], cols = [0, 1, 2, 3, 4, 5].map(i => addMonth(start, i)), base = addMonth(start, -1);
+  const main = goalMain().filter(k => cols.some(x => isNum(goalsFor(x)[k])));
+  if (!main.length) return null;
+  const done = cols.filter(x => x <= m && rec('instagram', x)).length;
+  return { start, cols, base, hasBase: !!rec('instagram', base), main, done };
+}
+function roadmap(m) {
+  const P = roadmapPlan(m); if (!P) return '';
+  const { cols, base, hasBase, main, done } = P, lastDone = cols[Math.max(0, done - 1)];
+  const big = main.filter(k => !GOAL_RATE[k] && k !== 'followers' && k !== 'hire' && k !== 'interview').slice(0, 3);
+  const tiles = big.map(k => {
+    const b0 = hasBase ? goalActual(k, base) : null, now = goalActual(k, lastDone), g6 = goalsFor(cols[5])[k];
+    const x = isNum(b0) && b0 > 0 && isNum(now) ? Math.round(now / b0 * 10) / 10 : null;
+    return '<div class="rm-tile"><span class="lbl">' + esc(goalLabel(k)) + '</span>' + (x ? '<span class="rm-x">×' + fmt(x) + '<small>倍</small></span>' : '') +
+      '<span class="rm-flow">' + (isNum(b0) ? '運用前 ' + fmt(b0) + ' → ' : '') + '<b>' + done + 'ヶ月目 ' + fmt(now) + '</b></span>' +
+      (isNum(g6) ? '<span class="rm-goal">6ヶ月目の目標 <b>' + fmt(g6) + goalUnit(k) + '</b></span>' : '') + '</div>';
+  }).join('');
+  const th = (hasBase ? '<th class="n">運用前<br><small>' + mShort(base) + '</small></th>' : '') + cols.map((x, i) => '<th class="n' + (i < done ? '' : ' rm-fut') + '">' + (i + 1) + 'ヶ月目<br><small>' + mShort(x) + '</small></th>').join('');
+  const rows = main.map(k => '<tr><td>' + esc(goalLabel(k)) + (goalUnit(k) ? ' <small class="hint">' + goalUnit(k) + '</small>' : '') + '</td>' +
+    (hasBase ? '<td class="n hint">' + fmt(goalActual(k, base)) + '</td>' : '') +
+    cols.map((x, i) => { const g = goalsFor(x)[k], a = i < done ? goalActual(k, x) : null, rt = isNum(g) && g > 0 && a !== null ? a / g * 100 : null;
+      return i < done ? '<td class="n"><b>' + fmt(a) + '</b>' + (isNum(g) ? '<small class="rm-sub">目標 ' + fmt(g) + (rt !== null ? '　<em class="' + (rt >= 100 ? 'ok' : rt >= 80 ? 'mid' : 'ng') + '">' + Math.round(rt) + '%</em>' : '') + '</small>' : '') + '</td>'
+        : '<td class="n rm-fut">' + (isNum(g) ? '<span class="rm-tg">' + fmt(g) + '</span><small class="rm-sub">目標</small>' : '—') + '</td>'; }).join('') + '</tr>').join('');
+  const ov = '<tr class="total"><td>総合コミット率</td>' + (hasBase ? '<td></td>' : '') + cols.map((x, i) => '<td class="n' + (i < done ? '' : ' rm-fut') + '">' + (i < done ? '<b>' + fmtPct(commit(x).overall) + '</b>' : '') + '</td>').join('') + '</tr>';
+  const k0 = big[0] || main[0], labels = (hasBase ? ['運用前'] : []).concat(cols.map((x, i) => (i + 1) + 'ヶ月目'));
+  const ser = [{ name: goalLabel(k0) + ' 実績', values: (hasBase ? [goalActual(k0, base)] : []).concat(cols.map((x, i) => i < done ? goalActual(k0, x) : null)), kind: 'bar', c: 0 },
+    { name: goalLabel(k0) + ' 目標', values: (hasBase ? [null] : []).concat(cols.map(x => goalsFor(x)[k0])), kind: 'line', c: 1, dash: true }];
+  const narrow = !ui.inPdf && window.innerWidth < 640, ch = chart({ labels: narrow ? labels.map(x => x.replace('ヶ月目', 'ヶ月')) : labels, series: ser, h: narrow ? 260 : 220, w: narrow ? 380 : 700 });
+  return '<section class="roadmap" style="display:grid;gap:12px"><div class="sec-head"><div><div class="eyebrow">6-MONTH ROADMAP</div><h2>運用' + done + 'ヶ月で、ここまで来た。</h2><p>' + (hasBase ? '運用前と比べた伸びと、' : '') + '6ヶ月目までの目標です。' + done + 'ヶ月目までは実績、その先は目標の数字です。</p></div></div>' +
+    (tiles ? '<div class="rm-tiles">' + tiles + '</div>' : '') +
+    (ch ? '<div class="panel">' + legend(ser) + '<div class="chart">' + ch + '</div></div>' : '') +
+    '<div class="tbl-wrap"><table class="rm-tbl"><thead><tr><th>項目</th>' + th + '</tr></thead><tbody>' + rows + ov + '</tbody></table></div></section>';
+}
 function tgt(cid, ver) { const t = ((S.targets[cid || S.current] || {})[ver || S.ver]) || {}; return Object.assign({}, DEFAULT_TARGET, t); }
 const FOL_CH = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']];
 const FOLCH_OF = { instagram: 'instagram', tiktok: 'tiktok', tiktokPromote: 'tiktok', youtube: 'youtube', youtubeLong: 'youtube', meta: 'instagram' };
@@ -1194,8 +1311,8 @@ function applyTheme() {
 
 /* ================= charts ================= */
 // series: [{name, values, kind:'bar'|'line', axis:'L'|'R', c:0-4, dash, area}]
-function chart({ labels, series, h = 240, fmtL = compact, fmtR = v => Math.round(v * 10) / 10 + '%', minL = null }) {
-  const W = 700, hasR = series.some(s => s.axis === 'R'), L = 54, Rm = hasR ? 48 : 16, T = 14, B = 30, iw = W - L - Rm, ih = h - T - B;
+function chart({ labels, series, h = 240, fmtL = compact, fmtR = v => Math.round(v * 10) / 10 + '%', minL = null, w = 700 }) {
+  const W = w, hasR = series.some(s => s.axis === 'R'), L = 54, Rm = hasR ? 48 : 16, T = 14, B = 30, iw = W - L - Rm, ih = h - T - B;
   const vals = ax => series.filter(s => (s.axis || 'L') === ax).flatMap(s => s.values.filter(isNum).map(Number));
   const lv = vals('L'), rv = vals('R');
   if (!lv.length && !rv.length) return '';
@@ -1247,7 +1364,7 @@ function monthSelect(id, ms) {
   return '<select class="input" style="width:auto" id="' + (id || 'monthSel') + '" aria-label="対象月">' + ms.map(m => '<option value="' + m + '"' + (m === cur ? ' selected' : '') + '>' + mLabel(m) + '</option>').join('') + '</select>';
 }
 function sampleBar() {
-  const c = client(); if (!c || !c.sample) return '';
+  const c = client(); if (DEMO || !c || !c.sample) return '';
   return '<div class="sample-bar no-print"><span class="chip acc">サンプル</span><span>「' + esc(c.name) + '」の数字は動作確認用のサンプルです。</span><button class="btn" data-act="dropSamples">サンプルをすべて削除</button></div>';
 }
 function noClient(title) { return head('WORKSPACE', title || 'はじめよう。', '') + '<div class="panel">' + emptyBox('クライアントがまだありません', '「クライアント一覧」から最初のクライアントを登録してください。', I.clients) + '<div style="text-align:center"><a class="btn dark" href="#clients">' + I.plus + 'クライアントを登録</a></div></div>'; }
@@ -1454,6 +1571,7 @@ const VIEWS = {
   editors: { label: '編集者管理', group: 'SETTINGS', icon: 'editors' },
   design: { label: 'デザイン設定', group: 'SETTINGS', icon: 'design' }
 };
+if (DEMO) ['invoice', 'payroll', 'editors', 'connect'].forEach(k => delete VIEWS[k]);
 const R = {};
 
 /* ---- dashboard ---- */
@@ -1472,6 +1590,7 @@ R.dashboard = () => {
     '<div class="tile"><span class="lbl">' + I.input + v.entry + '</span><span class="val">' + fmt(r.entry) + '<small>件</small></span>' + delta(r.entry, p.entry, '件') + '</div>' +
     '<div class="tile ink"><span class="lbl">' + I.pct + 'LINE転換率</span><span class="val">' + fmtPct(rate(r.line, r.profileViews)) + '</span><span class="sub">プロフィール→LINE（目標 ' + fmtPct(t.pl) + '）</span></div>' +
     '<div class="tile"><span class="lbl">' + I.target + v.goal + '</span><span class="val">' + fmt(r.hire) + '<small>/ ' + fmt(goalsFor(m).hire) + '件</small></span><span class="sub">月目標の ' + fmtPct(rate(r.hire, goalsFor(m).hire)) + '</span></div></div>';
+  h += roadmap(m);
   h += '<section class="sec-head"><div><div class="eyebrow">MONTHLY COMMITMENT</div><h2>約束した数字に、どこまで届いたか。</h2><p>月ごとのKPI目標に対する達成率（コミット率）です。目標は「目標設定」で月ごとに変えられます。</p></div><a class="btn" href="#targets">' + I.target + '月間目標を設定</a></section>' + commitSummary(m) + commitTiles(m) +
     '<div class="split even"><div class="panel"><div class="panel-h"><div class="eyebrow">COMMIT TREND</div><h3 class="bar-title">' + esc((commit(m).lead || {}).label || v.entry) + 'の目標と実績の推移</h3></div>' + commitChart(m) + '</div><div class="panel"><div class="panel-h"><div class="eyebrow">HISTORY</div><h3 class="bar-title">月別コミット率</h3></div>' + commitHistory(m, 4) + '</div></div>';
   const ms = monthsOf().filter(x => x <= m).slice(-6), rs = ms.map(x => rec('instagram', x) || {});
@@ -2195,8 +2314,8 @@ function ganttInput(t, d, isChange) {
      billing/i_<id>        one invoice                                             read/write: Editor and owner
      payroll/staff         staff list and mail template                            read/write: owner only
      payroll/s_<id>        one payslip                                             read/write: owner only */
-const OFFICE_KEY = 'orange-insight-office';
-const APP_BUILD = '2026.12.17-1';
+const OFFICE_KEY = DEMO ? 'orange-insight-demo-office' : 'orange-insight-office';
+const APP_BUILD = '2026.12.17-2';
 const INV_ST = { draft: '確認待ち', ok: '確認OK', sent: '送信済み', done: '完了' };
 const SLIP_ST = { draft: '下書き', fixed: '確定', sent: '送付済み' };
 const DEF_INV_TPL = { subject: '【請求書】{月}分のご請求（{発行元}）', body: '{宛名} {敬称}\n{担当者}\n\nいつもお世話になっております。\n{発行元}です。\n\n{月}分のご請求書をお送りいたします。\n添付のPDFをご確認ください。\n\nご請求金額：{金額}（税込）\nお支払期限：{期限}\n\nご不明な点がございましたら、お気軽にご連絡ください。\n今後ともよろしくお願いいたします。' };
@@ -2992,6 +3111,7 @@ R.report = () => {
       (heroK ? '<div class="hero-num"><span class="eyebrow">' + mLabel(m) + ' / ' + heroK[0] + '</span><span class="v">' + fmt(heroK[1]) + '</span>' + (flow.length > 1 ? '<span style="font-size:12px">' + flow.map(x => x[0] + ' ' + fmt(x[1])).join(' → ') + '</span>' : '') + '</div>' : '') +
       (summary ? '<div class="comment"><b>今月の総評</b><p>' + esc(summary) + '</p></div>' : '') +
       ((n.outlook || sugg.length) ? '<div class="comment"><b>今後の展望</b><p>' + esc(n.outlook || sugg.map(s => s.t).join('／')) + '</p></div>' : '') +
+      roadmap(m) +
       (hasCommit ? '<section style="display:grid;gap:12px"><div class="sec-head"><div><div class="eyebrow">MONTHLY COMMITMENT</div><h2>約束した数字に、どこまで届いたか。</h2></div></div>' + commitSummary(m) + commitTiles(m) + commitHistory(m, 6) + '</section>' : '') +
       (st.length || isNum(r.hire) ? '<section style="display:grid;gap:12px"><div class="sec-head"><div><div class="eyebrow">KPI FUNNEL</div><h2>集客から' + v.hire + 'までの、流れ。</h2></div></div><div class="tbl-wrap"><table><thead><tr><th>段階</th><th class="n">実績</th><th class="n">目標</th><th>状態</th></tr></thead><tbody>' +
         st.map(s => '<tr><td>' + esc(s.from) + ' → ' + esc(s.to) + '</td><td class="n"><b>' + fmtPct(s.rate) + '</b></td><td class="n">' + fmtPct(s.target) + '</td><td>' + (s.rate >= s.target ? '<span class="chip good">達成</span>' : '<span class="chip bad">未達</span>') + '</td></tr>').join('') +
@@ -3917,7 +4037,7 @@ function renderNow() {
   $('#verSwitch').innerHTML = Object.entries(VER).map(([k, x]) => '<button data-ver="' + k + '" class="' + (S.ver === k ? 'on' : '') + '" aria-pressed="' + (S.ver === k) + '">' + x.name + ' <small>' + x.en + '</small></button>').join('');
   const c = client();
   $('#crumb').innerHTML = esc(meta.group) + '　/　<b>' + esc(meta.label) + '</b>' + (c && !['clients', 'editors', 'design', 'team', 'invoice', 'payroll'].includes(v) ? '　· ' + esc(c.name) : '');
-  $('#main').innerHTML = '<div class="wrap">' + R[v]() + '</div>';
+  $('#main').innerHTML = '<div class="wrap">' + (DEMO ? '<div class="demo-bar"><b>SAMPLE</b>サンプル画面です。会社名・数値はすべて架空のデータです（入力した内容は保存されません）。</div>' : '') + R[v]() + '</div>';
   if (document.querySelector('.pv')) fitPreview();
   if (document.getElementById('docHold')) fitDoc();
   document.title = (S.brand.appName || 'ORANGE INSIGHT').replace(/\.$/, '') + ' | ' + meta.label;
@@ -4099,6 +4219,8 @@ function onFormSubmit(e) {
   }
 }
 
+if (DEMO) document.documentElement.classList.add('demo');
+if (DEMO && DEMO_START && !location.hash.replace('#', '')) { try { history.replaceState(null, '', '#' + DEMO_START.view); } catch (e) { location.hash = DEMO_START.view; } }
 applyTheme();
 render();
 cloudInit().catch(() => setCloud('offline'));
