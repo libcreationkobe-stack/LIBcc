@@ -200,6 +200,12 @@ td input.cell { width: 92px; text-align: right; background: var(--field); border
 .rm-tbl em { font-style: normal; font-weight: 700; } .rm-tbl em.ok { color: var(--good); } .rm-tbl em.mid { color: var(--accent); } .rm-tbl em.ng { color: var(--bad); }
 .rm-tbl .rm-fut { background: var(--accent-soft); } .rm-tbl .rm-tg { color: var(--muted); font-weight: 600; }
 html.demo [data-act$="Pdf"] { display: none !important; }
+.ad-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.ad-kv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+.ad-kv div { display: grid; gap: 2px; } .ad-kv span { font-size: 10.5px; color: var(--muted); } .ad-kv b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.ad-cpa { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ad-cpa span:first-child { font-size: 12px; color: var(--muted); font-weight: 600; } .ad-cpa b { font-family: var(--num); font-size: 24px; color: var(--accent); }
+@media (max-width: 640px) { .ad-kv { grid-template-columns: repeat(2, 1fr); } }
 .demo-bar { display: flex; gap: 10px; align-items: center; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--ink); border-radius: var(--radius); padding: 8px 12px; font-size: 12.5px; margin-bottom: 16px; }
 .demo-bar b { background: var(--accent); color: #fff; font-size: 10.5px; letter-spacing: .08em; padding: 2px 7px; border-radius: 3px; }
 td input.cell::placeholder { color: var(--muted); opacity: .7; }
@@ -944,6 +950,13 @@ function demoSeed() {
     meta: ser({ impressions: [42000, 61000, 78000], reach: [26000, 37000, 47000], clicks: [480, 690, 910], linkTaps: [410, 600, 820], spend: [50000, 60000, 60000], results: [7, 11, 16] }, -2)
   };
   ['tiktok', 'tiktokPromote', 'youtube', 'youtubeLong'].forEach(ch => { if ((s.records[a].recruit[ch] || []).length) s.records[a].attract[ch] = JSON.parse(JSON.stringify(s.records[a].recruit[ch])); });
+  const adRec = (ch, o) => [0, 1, 2].map(i => { const r = { month: M(-2 + i) }; Object.keys(o).forEach(k => { r[k] = o[k][i]; }); return r; });
+  const META = { impressions: [42000, 61000, 78000], reach: [26000, 37000, 47000], clicks: [480, 690, 910], linkTaps: [410, 600, 820], spend: [50000, 60000, 60000] };
+  const TTP = { impressions: [38000, 52000, 71000], reach: [24000, 33000, 45000], views: [18000, 26000, 37000], clicks: [260, 390, 560], spend: [30000, 30000, 40000] };
+  s.records[a].attract.meta = adRec('meta', Object.assign({ results: [7, 11, 16] }, META));
+  s.records[a].attract.tiktokPromote = adRec('tiktokPromote', Object.assign({ results: [3, 6, 10] }, TTP));
+  s.records[a].recruit.meta = adRec('meta', Object.assign({ results: [3, 5, 8] }, META));
+  s.records[a].recruit.tiktokPromote = adRec('tiktokPromote', Object.assign({ results: [1, 3, 5] }, TTP));
   s.goals[a].attract = {};
   const GA = { impressions: [100000, 160000, 240000, 300000, 360000, 420000], reach: [60000, 95000, 145000, 180000, 215000, 250000], profileViews: [1300, 2200, 3200, 3800, 4400, 5000], linkTaps: [100, 180, 290, 350, 420, 500], line: [15, 28, 45, 55, 65, 80], storyRate: [5.5, 7, 9.5, 10, 11, 12], entry: [4, 7, 15, 16, 18, 20], hire: [null, 1, 2, 3, 3, 4] };
   for (let i = 0; i < 6; i++) { const g = {}; Object.keys(GA).forEach(k => { if (GA[k][i] !== null) g[k] = GA[k][i]; }); s.goals[a].attract[M(-2 + i)] = g; }
@@ -1425,6 +1438,32 @@ function crossTable(m) {
   if (ads.length) h += '<div class="tbl-wrap"><table><thead><tr><th>広告媒体</th><th class="n">広告費</th><th class="n">インプレッション</th><th class="n">クリック</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">CPM</th><th class="n">成果数</th><th class="n">CPA</th></tr></thead><tbody>' +
     ads.map(c => { const r = rec(c.k, m) || {}; const ok = isNum(r.spend); return '<tr><td><b>' + c.l + '</b></td><td class="n">' + yen(r.spend) + '</td><td class="n">' + fmt(r.impressions) + '</td><td class="n">' + fmt(r.clicks) + '</td><td class="n">' + fmtPct(rate(r.clicks, r.impressions)) + '</td><td class="n">' + (ok && r.clicks ? yen(r.spend / r.clicks) : '—') + '</td><td class="n">' + (ok && r.impressions ? yen(r.spend / r.impressions * 1000) : '—') + '</td><td class="n">' + fmt(r.results) + '</td><td class="n">' + (ok && r.results ? yen(r.spend / r.results) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>';
   return h;
+}
+// ad performance (Meta広告 / TikTokプロモート): this month per channel + monthly trend of spend and CPA
+function adsSection(m) {
+  const AD = CH.filter(c => c.ads), has = x => AD.some(c => { const r = rec(c.k, x) || {}; return isNum(r.spend) || isNum(r.results); });
+  if (!has(m)) return '';
+  const ms = monthsOf().filter(x => x <= m && has(x)).slice(-6), p = addMonth(m, -1);
+  const tot = x => { const o = { spend: 0, results: 0, clicks: 0, impressions: 0 }; AD.forEach(c => { const r = rec(c.k, x) || {}; Object.keys(o).forEach(k => { if (isNum(r[k])) o[k] += Number(r[k]); }); }); o.cpa = o.results ? o.spend / o.results : null; o.ctr = o.impressions ? o.clicks / o.impressions * 100 : null; o.cpc = o.clicks ? o.spend / o.clicks : null; return o; };
+  const a = tot(m), b = has(p) ? tot(p) : null;
+  const chg = (cur, prev, lowerBetter) => { if (!b || !isNum(cur) || !isNum(prev) || !prev) return ''; const d = (cur - prev) / prev * 100, good = lowerBetter ? d < 0 : d > 0; return '<span class="chip ' + (lowerBetter === null ? '' : good ? 'good' : 'bad') + '">前月比 ' + (d > 0 ? '+' : '') + Math.round(d * 10) / 10 + '%</span>'; };
+  const tile = (l, v, sub, ch) => '<div class="tile"><span class="lbl">' + I.coin + l + '</span><span class="val">' + v + '</span>' + ch + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</div>';
+  const tiles = '<div class="tiles t3">' + tile('広告費（合計）', yen(a.spend), AD.filter(c => isNum((rec(c.k, m) || {}).spend)).map(c => c.l).join('・'), chg(a.spend, b && b.spend, null)) +
+    tile('成果数（CV）', fmt(a.results) + '<small>件</small>', '問い合わせ・LINE登録など広告経由の成果', chg(a.results, b && b.results)) +
+    tile('CPA（1件あたりの獲得単価）', yen(a.cpa), '広告費 ÷ 成果数。下がるほど効率が良い', chg(a.cpa, b && b.cpa, true)) +
+    tile('CTR（クリック率）', fmtPct(a.ctr), 'クリック ÷ インプレッション', chg(a.ctr, b && b.ctr)) +
+    tile('CPC（1クリックの単価）', yen(a.cpc), '広告費 ÷ クリック', chg(a.cpc, b && b.cpc, true)) + '</div>';
+  const cards = '<div class="ad-cards">' + AD.filter(c => rec(c.k, m)).map(c => { const r = rec(c.k, m) || {}, q = rec(c.k, p) || {}, cpa = isNum(r.spend) && r.results ? r.spend / r.results : null, qcpa = isNum(q.spend) && q.results ? q.spend / q.results : null;
+    return '<div class="panel ad-card"><div class="panel-h"><h3 class="bar-title">' + c.l + '</h3><span class="right hint">' + esc(c.sub) + '</span></div><div class="ad-kv">' +
+      [['広告費', yen(r.spend)], ['インプレッション', fmt(r.impressions)], [c.k === 'tiktokPromote' ? '再生数' : 'リーチ', fmt(c.k === 'tiktokPromote' ? r.views : r.reach)], ['クリック', fmt(r.clicks)], ['CTR', fmtPct(rate(r.clicks, r.impressions))], ['CPC', isNum(r.spend) && r.clicks ? yen(r.spend / r.clicks) : '—'], ['CPM', isNum(r.spend) && r.impressions ? yen(r.spend / r.impressions * 1000) : '—'], ['成果数', fmt(r.results) + '件']].map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>').join('') +
+      '</div><div class="ad-cpa"><span>CPA</span><b>' + yen(cpa) + '</b>' + (qcpa && cpa ? '<span class="chip ' + (cpa < qcpa ? 'good' : 'bad') + '">前月 ' + yen(qcpa) + '</span>' : '') + '</div></div>'; }).join('') + '</div>';
+  const T = ms.map(tot), narrow = window.innerWidth < 640;
+  const ser = [{ name: '広告費', values: T.map(x => x.spend || null), kind: 'bar', c: 0 }, { name: '成果数（CV）', values: T.map(x => x.results || null), kind: 'line', axis: 'R', c: 1 }];
+  const ser2 = [{ name: 'CPA', values: T.map(x => x.cpa), kind: 'line', c: 4 }];
+  const ch = ms.length > 1 ? '<div class="split even"><div class="panel"><div class="panel-h"><h3 class="bar-title">広告費と成果数の推移</h3></div>' + legend(ser) + '<div class="chart">' + chart({ labels: ms.map(mShort), series: ser, h: 240, w: narrow ? 380 : 440, fmtL: v => compact(v) + '円', fmtR: v => Math.round(v) + '件' }) + '</div></div>' +
+    '<div class="panel"><div class="panel-h"><h3 class="bar-title">CPA（獲得単価）の推移</h3></div>' + legend(ser2) + '<div class="chart">' + chart({ labels: ms.map(mShort), series: ser2, h: 240, w: narrow ? 380 : 440, fmtL: v => compact(v) + '円' }) + '</div></div></div>' : '';
+  const first = T[0], drop = ms.length > 1 && first.cpa && a.cpa ? Math.round((1 - a.cpa / first.cpa) * 100) : null;
+  return '<section style="display:grid;gap:14px"><div class="sec-head"><div><div class="eyebrow">AD PERFORMANCE</div><h2>広告の成果を、お金で見る。</h2><p>Meta広告・TikTokプロモートの広告費と成果です。' + (drop > 0 ? mShort(ms[0]) + 'と比べて、1件あたりの獲得単価（CPA）は<b>' + drop + '%</b>下がりました。' : '') + '</p></div><span class="chip">' + mLabel(m) + '</span></div>' + tiles + cards + ch + '</section>';
 }
 function storiesSection(m) {
   const r = rec('instagram', m) || {}, p = rec('instagram', addMonth(m, -1)) || {}, hide = ui.inReport;
@@ -2316,7 +2355,7 @@ function ganttInput(t, d, isChange) {
      payroll/staff         staff list and mail template                            read/write: owner only
      payroll/s_<id>        one payslip                                             read/write: owner only */
 const OFFICE_KEY = DEMO ? 'orange-insight-demo-office' : 'orange-insight-office';
-const APP_BUILD = '2026.12.17-4';
+const APP_BUILD = '2026.12.17-5';
 const INV_ST = { draft: '確認待ち', ok: '確認OK', sent: '送信済み', done: '完了' };
 const SLIP_ST = { draft: '下書き', fixed: '確定', sent: '送付済み' };
 const DEF_INV_TPL = { subject: '【請求書】{月}分のご請求（{発行元}）', body: '{宛名} {敬称}\n{担当者}\n\nいつもお世話になっております。\n{発行元}です。\n\n{月}分のご請求書をお送りいたします。\n添付のPDFをご確認ください。\n\nご請求金額：{金額}（税込）\nお支払期限：{期限}\n\nご不明な点がございましたら、お気軽にご連絡ください。\n今後ともよろしくお願いいたします。' };
@@ -3119,7 +3158,7 @@ R.report = () => {
         (isNum(r.hire) ? '<tr class="total"><td>' + v.goal + (isNum(goalHire) ? '（月目標 ' + fmt(goalHire) + '件）' : '') + '</td><td class="n">' + fmt(r.hire) + '件</td><td class="n">' + (isNum(goalHire) ? fmtPct(rate(r.hire, goalHire)) : '') + '</td><td></td></tr>' : '') + '</tbody></table></div></section>' : '') +
       (cross ? '<section style="display:grid;gap:14px"><div class="sec-head"><div><div class="eyebrow">CROSS-CHANNEL PERFORMANCE</div><h2>媒体を横断して、成果を見る。</h2></div><span class="chip">' + mLabel(m) + '</span></div>' + cross + '</section>' : '');
     const stories = storiesSection(m), followers = followerSection(m), aud = audienceSection(m);
-    h += (stories ? '<section style="display:grid;gap:14px">' + stories + '</section>' : '') +
+    h += adsSection(m) + (stories ? '<section style="display:grid;gap:14px">' + stories + '</section>' : '') +
       (aud ? '<section style="display:grid;gap:14px">' + aud + '</section>' : '') +
       (followers ? '<section style="display:grid;gap:14px">' + followers + '</section>' : '') +
       postsTop(m) +
