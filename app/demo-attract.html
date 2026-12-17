@@ -943,6 +943,7 @@ function demoSeed() {
     }, FOL), -3),
     meta: ser({ impressions: [42000, 61000, 78000], reach: [26000, 37000, 47000], clicks: [480, 690, 910], linkTaps: [410, 600, 820], spend: [50000, 60000, 60000], results: [7, 11, 16] }, -2)
   };
+  ['tiktok', 'tiktokPromote', 'youtube', 'youtubeLong'].forEach(ch => { if ((s.records[a].recruit[ch] || []).length) s.records[a].attract[ch] = JSON.parse(JSON.stringify(s.records[a].recruit[ch])); });
   s.goals[a].attract = {};
   const GA = { impressions: [100000, 160000, 240000, 300000, 360000, 420000], reach: [60000, 95000, 145000, 180000, 215000, 250000], profileViews: [1300, 2200, 3200, 3800, 4400, 5000], linkTaps: [100, 180, 290, 350, 420, 500], line: [15, 28, 45, 55, 65, 80], storyRate: [5.5, 7, 9.5, 10, 11, 12], entry: [4, 7, 15, 16, 18, 20], hire: [null, 1, 2, 3, 3, 4] };
   for (let i = 0; i < 6; i++) { const g = {}; Object.keys(GA).forEach(k => { if (GA[k][i] !== null) g[k] = GA[k][i]; }); s.goals[a].attract[M(-2 + i)] = g; }
@@ -2315,7 +2316,7 @@ function ganttInput(t, d, isChange) {
      payroll/staff         staff list and mail template                            read/write: owner only
      payroll/s_<id>        one payslip                                             read/write: owner only */
 const OFFICE_KEY = DEMO ? 'orange-insight-demo-office' : 'orange-insight-office';
-const APP_BUILD = '2026.12.17-3';
+const APP_BUILD = '2026.12.17-4';
 const INV_ST = { draft: '確認待ち', ok: '確認OK', sent: '送信済み', done: '完了' };
 const SLIP_ST = { draft: '下書き', fixed: '確定', sent: '送付済み' };
 const DEF_INV_TPL = { subject: '【請求書】{月}分のご請求（{発行元}）', body: '{宛名} {敬称}\n{担当者}\n\nいつもお世話になっております。\n{発行元}です。\n\n{月}分のご請求書をお送りいたします。\n添付のPDFをご確認ください。\n\nご請求金額：{金額}（税込）\nお支払期限：{期限}\n\nご不明な点がございましたら、お気軽にご連絡ください。\n今後ともよろしくお願いいたします。' };
