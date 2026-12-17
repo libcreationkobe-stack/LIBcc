@@ -1,5 +1,5 @@
 <title>SNS初期診断</title>
-<meta name="claude:search" content="Instagramアカウントの初期診断ツール。アカウントURLとプロフィールやリール一覧のスクリーンショットを入れると、プロのSNSマーケター目線で7項目の採点、問題点、プロフィール改善案、発信テーマ、掛け合わせ企画、提案の方向性をレポートにまとめ、クライアント向けのPowerPointスライドとして保存できる。営業前のアカウント分析シート、SNS監査レポートのような画面。">
+<meta name="claude:search" content="Instagramアカウントの初期診断ツール。アカウントURLとプロフィールやリール一覧のスクリーンショットを入れると、プロのSNSマーケター目線で7項目の採点、問題点、プロフィール改善案、発信テーマ、掛け合わせ企画、提案の方向性をレポートにまとめ、クライアント向けのPowerPointスライドとして保存できる。過去に診断した店舗の履歴を一覧・検索して開き直せる。営業前のアカウント分析シート、SNS監査レポートのような画面。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -47,7 +47,21 @@ button.main{background:var(--acc);color:#fff;border-color:var(--acc);font-size:1
 button:disabled{opacity:.55;cursor:default}
 .status{font-size:14px;color:var(--sub);min-height:1.4em}
 .status.err{color:var(--low);font-weight:600}
-#out{display:grid;gap:20px;align-content:start}
+#out,.right{display:grid;gap:20px;align-content:start}
+#hist h3{font-size:18px}#hist h3 small{font-size:13px;color:var(--sub);font-weight:500}
+.hh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hh input{max-width:260px}
+.hl{max-height:300px;overflow:auto;display:grid;gap:6px}
+.hr{display:flex;gap:6px;align-items:stretch}
+.hr .open{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;font-weight:500;padding:8px 12px;background:var(--soft)}
+.hr .open.on{border-color:var(--acc);background:var(--acc2)}
+.hr .open b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr .open .sc{grid-row:span 2;align-self:center;font:800 22px/1 "Red Hat Display",sans-serif}
+.hr .open small{color:var(--sub);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr .del{padding:0 12px;font-size:13px;color:var(--sub);font-weight:600}
+.hr .del.sure{background:var(--low);color:#fff;border-color:var(--low)}
+.mt{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--band);color:#fff;margin-right:6px;vertical-align:1px}
+.prev{font-size:14px;color:#ffd166!important;font-weight:700;margin-top:10px!important}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--acc2);color:var(--acc)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;background:var(--band);color:#fff;border:0}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -151,7 +165,11 @@ li{margin:3px 0}
 <div class="status" id="st" aria-live="polite"></div>
 </form>
 
+<div class="right">
+<section class="card" id="hist"><div class="hh"><h3>診断履歴 <small id="histN"></small></h3><input id="histQ" type="search" placeholder="店名・アカウント・業種で検索" aria-label="履歴を検索"></div>
+<div id="histList" class="hl"></div><p class="note" id="histNote">履歴を読み込んでいます…</p></section>
 <div id="out"></div>
+</div>
 </div>
 
 <script>
@@ -227,7 +245,7 @@ roadmap:[{period:"1か月目",actions:["名前欄・プロフィール文の変�
 proposal:{direction:"単純な飲食店のSNS集客支援ではなく、多店舗展開を見据えた飲食ブランドの育成として提案する",services:["神戸・加古川でのローカル認知拡大","チキンバーガーというカテゴリーの認知拡大","店舗ごとの集客広告","Googleマップとの連動","新規来店とリピート促進"],goal:"「チキンバーガーが食べたい」と思った瞬間に、この店が思い浮かぶ状態をつくる"},
 unknowns:["インサイト（リーチ・保存数）","リールの平均再生数"]};
 
-let files=[],ctl=null,cur=null,limits=null,sample=null,timer=null;
+let db=null,hist=[],histQ='',delArm=null,files=[],ctl=null,cur=null,limits=null,sample=null,timer=null;
 
 const s0=store.get();
 if(s0.mode&&MODES[s0.mode])document.querySelector(`input[name=mode][value=${s0.mode}]`).checked=true;
@@ -235,15 +253,15 @@ applyMode();
 for(const k of ['url','name','genre','area','fol','posts','memo','company'])if(s0.form?.[k])$('#'+k).value=s0.form[k];
 render(s0.last||SAMPLE);
 
+function totalOf(d){if(d.total)return num(d.total);const M=MODES[d.mode]||MODES.shukyaku;let tw=0,ts=0;for(const s of arr(d.scores)){const w=M.heavy.includes(s.item)?1.5:1;tw+=w;ts+=num(s.score)*w}return Math.round(ts/(tw||1))}
 function render(d){
 cur=d;
 const sc=arr(d.scores);
 const M=MODES[d.mode]||MODES.shukyaku;
-let tw=0,ts=0;for(const s of sc){const w=M.heavy.includes(s.item)?1.5:1;tw+=w;ts+=num(s.score)*w}
-const total=d.total?num(d.total):Math.round(ts/(tw||1));
+const total=totalOf(d);
 const h=[];
-h.push(`<div class="tools"><div>${d._sample?'<span class="tag">サンプル：ChatGPTの診断内容を当てはめた表示例</span>':`<span class="tag">${esc(M.label)}の診断</span> <span class="note">${esc(d.date||'')}</span>`}</div><div class="r"><button type="button" id="copy">テキストでコピー</button><button type="button" id="pptx" class="main" style="font-size:15px">スライドで保存（PPTX）</button></div></div>`);
-h.push(`<section class="card hero"><div><div class="acct">${esc(d.account)}</div><h2>${esc(d.name)}</h2><div class="big">${total}<small> / 100点</small></div><span class="badge">${esc(badgeOf(total))}</span><p>${esc(d.summary)}</p></div>
+h.push(`<div class="tools"><div>${d._sample?'<span class="tag">サンプル：ChatGPTの診断内容を当てはめた表示例</span>':`<span class="tag">${esc(M.label)}の診断</span> <span class="note">${esc(d.date||'')}</span>`}</div><div class="r"><button type="button" id="savehist" hidden>履歴に保存</button><button type="button" id="copy">テキストでコピー</button><button type="button" id="pptx" class="main" style="font-size:15px">スライドで保存（PPTX）</button></div></div>`);
+h.push(`<section class="card hero"><div><div class="acct">${esc(d.account)}</div><h2>${esc(d.name)}</h2><div class="big">${total}<small> / 100点</small></div><span class="badge">${esc(badgeOf(total))}</span><p class="prev" id="prev" hidden></p><p>${esc(d.summary)}</p></div>
 <div class="bars">${sc.map(s=>`<div class="bar"><div class="t"><span>${esc(s.item)}${s.confirmed===false?'<span class="guess">推測</span>':''}</span><span>${num(s.score)}点</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,num(s.score)))}%;background:${col(num(s.score))}"></i></div><p>${esc(s.reason)}</p></div>`).join('')}</div></section>`);
 if(arr(d.problems).length)h.push(`<section class="card"><h3>現状の問題点</h3><p class="lead">優先度の高い順。理由まで説明できるように書いています。</p><div class="tbl"><table class="stack"><thead><tr><th>優先度</th><th>項目</th><th>課題</th><th>なぜ問題か</th><th>まずやること</th></tr></thead><tbody>${arr(d.problems).map(p=>`<tr><td class="pri">${esc(p.priority)}</td><td>${esc(p.item)}</td><td><b>${esc(p.issue)}</b></td><td>${esc(p.why)}</td><td>${esc(p.fix)}</td></tr>`).join('')}</tbody></table></div></section>`);
 if(d.position)h.push(`<section class="card"><h3>目指すべきポジション</h3><div class="pos"><div><b>いま</b>${esc(d.position.now)}</div><span class="arw" aria-hidden="true">→</span><div class="to"><b>目指す姿</b>${esc(d.position.target)}</div></div><p class="catch">${esc(d.position.catch)}</p></section>`);
@@ -259,7 +277,7 @@ if(arr(d.roadmap).length)h.push(`<section class="card"><h3>改善ロードマッ
 if(d.proposal)h.push(`<section class="card"><h3>${esc(d.company||'ATTRIA.')}としての提案の方向性</h3><p style="margin-top:0">${esc(d.proposal.direction)}</p><ul>${arr(d.proposal.services).map(a=>`<li>${esc(a)}</li>`).join('')}</ul><p class="catch">${esc(d.proposal.goal)}</p></section>`);
 if(arr(d.unknowns).length||arr(d.sources).length)h.push(`<section class="card"><h3>未確認のこと・情報源</h3>${arr(d.unknowns).length?`<p style="margin-top:0">スクショから確認できなかったので、追加で見たいもの：</p><ul>${arr(d.unknowns).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}${arr(d.sources).length?`<p>参照したWebページ：</p><ul>${arr(d.sources).filter(s=>/^https?:\/\//.test(s.url||'')).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('')}</ul>`:''}</section>`);
 $('#out').innerHTML=h.join('');
-$('#copy').onclick=copyText;$('#pptx').onclick=savePptx;
+$('#copy').onclick=copyText;$('#pptx').onclick=savePptx;$('#savehist').onclick=async()=>{const b=$('#savehist');b.disabled=true;b.textContent='保存しています…';try{await saveHist(cur);setSt('履歴に保存しました')}catch(e){setSt(e?.code==='quota_exceeded'?'履歴がいっぱいです。古い履歴を削除してください':'履歴に保存できませんでした',true)}b.textContent='履歴に保存';b.disabled=false;updateSaveBtn()};updateSaveBtn();drawPrev();drawHist();
 }
 
 //DECK-START
@@ -395,6 +413,51 @@ await dl.save({filename:`${String(cur.name||'診断').replace(/[\\/:*?"<>|]/g,''
 b.textContent=msg;setTimeout(()=>{b.textContent='スライドで保存（PPTX）';b.disabled=false},2500);
 }
 
+async function saveHist(d){
+if(!db)throw{code:'unavailable'};
+const body=JSON.parse(JSON.stringify(d));delete body._id;delete body._sample;
+body.ts=Date.now();body.total=totalOf(d);
+const ref=await db.collection('diagnoses').add(body);
+d._id=ref.id;d.ts=body.ts;store.set({last:d});updateSaveBtn();
+}
+function updateSaveBtn(){const b=$('#savehist');if(b)b.hidden=!db||!cur||!!cur._id||!!cur._sample}
+function sameShop(a,b){const k=x=>String(x||'').toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/[/?#].*$/,'')||null;
+const acc=x=>{const m=String(x||'').match(/instagram\.com\/([^/?#]+)/i);return m?m[1].toLowerCase():String(x||'').replace(/^@/,'').toLowerCase()};
+return (a.account&&b.account&&acc(a.account)===acc(b.account))||(a.name&&b.name&&a.name===b.name)}
+function drawPrev(){const el=$('#prev');if(!el||!cur)return;
+const t=cur.ts||Infinity;const p=hist.filter(x=>x.id!==cur._id&&(x.mode||'shukyaku')===(cur.mode||'shukyaku')&&num(x.ts)<t&&sameShop(x,cur))[0];
+if(!p){el.hidden=true;return}
+const diff=totalOf(cur)-totalOf(p);el.hidden=false;
+el.textContent=`前回 ${new Date(num(p.ts)).toLocaleDateString('ja-JP')}：${totalOf(p)}点 → 今回 ${totalOf(cur)}点（${diff>=0?'+':''}${diff}）`}
+function drawHist(){
+const q=histQ.trim().toLowerCase();
+const list=hist.filter(x=>!q||[x.name,x.account,x.genre,x.area].some(v=>String(v||'').toLowerCase().includes(q)));
+$('#histN').textContent=hist.length?`${hist.length}件`:'';
+if(!db)return;
+if(!hist.length){$('#histList').innerHTML='';if(!$('#histNote').dataset.busy)$('#histNote').textContent='まだ履歴はありません。診断すると自動でここに残ります。';return}
+$('#histNote').textContent=list.length?'':'見つかりませんでした';
+$('#histList').innerHTML=list.map(x=>`<div class="hr"><button type="button" class="open${cur&&cur._id===x.id?' on':''}" data-id="${esc(x.id)}"><b><span class="mt">${esc((MODES[x.mode]||MODES.shukyaku).label)}</span>${esc(x.name||'（名前なし）')}</b><span class="sc" style="color:${col(totalOf(x))}">${totalOf(x)}</span><small>${esc(x.account||'')}　${esc(new Date(num(x.ts)).toLocaleDateString('ja-JP'))}</small></button><button type="button" class="del${delArm===x.id?' sure':''}" data-del="${esc(x.id)}" aria-label="${esc(x.name||'')}の履歴を削除">${delArm===x.id?'削除する':'削除'}</button></div>`).join('');
+}
+$('#histQ').oninput=e=>{histQ=e.target.value;drawHist()};
+$('#histList').onclick=async e=>{
+const o=e.target.closest('[data-id]'),dl=e.target.closest('[data-del]');
+if(o){const x=hist.find(y=>y.id===o.dataset.id);if(!x)return;const d=JSON.parse(JSON.stringify(x));d._id=x.id;delete d.id;delArm=null;render(d);store.set({last:d});setSt('');$('#out').scrollIntoView({block:'start'});return}
+if(dl){const id=dl.dataset.del;if(delArm!==id){delArm=id;drawHist();setTimeout(()=>{if(delArm===id){delArm=null;drawHist()}},4000);return}
+delArm=null;try{await db.collection('diagnoses').doc(id).delete();if(cur&&cur._id===id){delete cur._id;updateSaveBtn()}}catch{setSt('削除できませんでした',true)}}
+};
+async function initDb(){
+db=await window.claude?.use?.('db');
+if(!db){$('#histNote').textContent='claude.aiで開くと履歴が使えます';updateSaveBtn();return}
+const note=$('#histNote');note.dataset.busy='1';
+const to=setTimeout(()=>{note.textContent='履歴をまだ読み込めていません。通信状態を確認してください'},10000);
+db.collection('diagnoses').orderBy('ts','desc').limit(500).onSnapshot(s=>{
+if(!s.metadata.fromCache){clearTimeout(to);delete note.dataset.busy}
+hist=s.docs.map(x=>({...x.data(),id:x.id}));drawHist();updateSaveBtn();drawPrev()},
+er=>{clearTimeout(to);delete note.dataset.busy;note.textContent='履歴を読み込めませんでした（ページを開き直してください）'});
+updateSaveBtn();
+}
+initDb();
+
 function toText(d){
 const L=[];const p=x=>L.push(x);
 p(`【${d.name}】SNS初期診断（${(MODES[d.mode]||MODES.shukyaku).label}）`);p(d.account||'');p('');p(d.summary||'');p('');
@@ -527,8 +590,9 @@ const r=await sample(prompt(f,files.length,notes),opts);
 raw=r.text;
 const d=parseJSON(raw);
 if(!d||!Array.isArray(d.scores))throw fail(r.truncated?'truncated':'invalid_json',raw);
-d.mode=f.mode;d.company=f.company;d.sources=srcs;d.date=new Date().toLocaleString('ja-JP',{dateStyle:'medium',timeStyle:'short'});
+d.mode=f.mode;d.company=f.company;d.genre=f.genre;d.area=f.area;d.sources=srcs;d.date=new Date().toLocaleString('ja-JP',{dateStyle:'medium',timeStyle:'short'});
 render(d);store.set({last:d});setSt('診断が終わりました');
+if(db){try{await saveHist(d);setSt('診断が終わりました（履歴に保存済み）')}catch(x){setSt(x?.code==='quota_exceeded'?'診断は終わりましたが、履歴がいっぱいで保存できませんでした':'診断は終わりましたが、履歴に保存できませんでした。上の「履歴に保存」を押してください',true)}}
 $('#out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 }catch(err){
 const m={cancelled:'止めました',not_granted:'Claudeの利用が許可されませんでした',sampling_disabled:'このアカウントではClaudeを呼び出せません',rate_limited:'利用上限に達しました。少し時間をおいてください',image_rejected:'読み込めないスクショがあります。別の画像にしてください',images_unavailable:'この画面ではスクショを送れません',invalid_json:'結果を読み取れませんでした。もう一度押してください（Claudeの出力は下に表示しています）',truncated:'結果が長すぎて途中で切れました。もう一度押してください',refused:'この内容では診断できませんでした',prompt_too_large:'入力が大きすぎます。スクショを減らしてください',session_expired:'claude.aiに再ログインしてください',upstream_error:'通信が途切れました。もう一度押してください'};
