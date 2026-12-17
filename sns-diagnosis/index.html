@@ -1,0 +1,401 @@
+<title>SNS初期診断</title>
+<meta name="claude:search" content="Instagramアカウントの初期診断ツール。アカウントURLとプロフィールやリール一覧のスクリーンショットを入れると、プロのSNSマーケター目線で7項目の採点、問題点、プロフィール改善案、発信テーマ、掛け合わせ企画、提案の方向性をレポートにまとめる。営業前のアカウント分析シート、SNS監査レポートのような画面。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1630,#e8ecf7);--sub:light-dark(#55607a,#9aa6c4);
+--line:light-dark(#dde2ec,#22305a);--band:#0b1f4b;--bandink:#fff;--acc:#e0115f;--acc2:light-dark(#fde7ef,#3a0f24);
+--good:#1a9e75;--mid:#e3a008;--low:#e0115f;--track:light-dark(#e8ebf2,#1b2750);--soft:light-dark(#f5f7fb,#0b1532)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Red Hat Text","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:28px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+header p{margin:6px 0 0;color:#c6d0ea;max-width:60ch}
+.wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;padding-block:24px 64px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+form.card{align-self:start;position:sticky;top:16px;display:grid;gap:14px}
+@media(max-width:900px){form.card{position:static}}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--sub)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.drop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg label{display:block;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;text-align:center;padding:10px;border-radius:9px;font-weight:700;font-size:16px;min-height:44px}
+.seg input:checked+span{background:var(--band);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--sub);cursor:pointer;font-size:14px}
+.drop.on{border-color:var(--acc);background:var(--acc2)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumbs div{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:2px;right:2px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;background:#000a;color:#fff;font-size:13px;line-height:1}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px}
+.chk input{width:20px;height:20px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc);font-size:17px}
+button:disabled{opacity:.55;cursor:default}
+.status{font-size:14px;color:var(--sub);min-height:1.4em}
+.status.err{color:var(--low);font-weight:600}
+#out{display:grid;gap:20px;align-content:start}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--acc2);color:var(--acc)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;background:var(--band);color:#fff;border:0}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .acct{font-size:14px;color:#c6d0ea;word-break:break-all}
+.hero h2{font-size:clamp(24px,3vw,32px);margin:6px 0 10px}
+.big{font:800 clamp(56px,8vw,88px)/1 "Red Hat Display",sans-serif;letter-spacing:-.02em}
+.big small{font-size:.32em;font-weight:700;color:#c6d0ea}
+.hero .badge{display:inline-block;margin-top:10px;background:var(--acc);padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px}
+.hero p{color:#dde4f5;margin:14px 0 0}
+.bars{display:grid;gap:12px}
+.bar .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.bar .tr{height:8px;border-radius:99px;background:#ffffff26;margin-top:5px;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px}
+.bar p{margin:5px 0 0;font-size:13.5px;color:#c6d0ea;line-height:1.55}
+.guess{font-size:12px;font-weight:600;color:#ffd166;margin-left:6px}
+section.card h3{font-size:22px;margin-bottom:14px}
+.lead{margin:0 0 14px;color:var(--sub)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:700;white-space:nowrap}
+td:nth-child(2){min-width:5.5em}
+.pri{font-weight:800;color:var(--acc);white-space:nowrap}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:600px){.pos{grid-template-columns:minmax(0,1fr)}.pos .arw{transform:rotate(90deg);justify-self:center}}
+.pos div{background:var(--soft);border-radius:12px;padding:14px}
+.pos .to{background:var(--acc2)}
+.pos b{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.catch{font:800 clamp(20px,2.6vw,26px)/1.3 "Red Hat Display","Noto Sans JP",sans-serif;margin:16px 0 0;color:var(--acc)}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.prof{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:18px}
+.phone .nm{font-weight:800;margin-bottom:8px}
+.phone pre{margin:0;white-space:pre-wrap;font:inherit;font-size:15px}
+.pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.pins{grid-template-columns:minmax(0,1fr)}}
+.pin{background:#f2c230;color:#1d1600;border-radius:12px;padding:14px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:flex-end}
+@media(max-width:600px){.pin{aspect-ratio:auto}}
+.pin b{font:800 22px/1.1 "Red Hat Display",sans-serif}
+.pin span{font-weight:700;font-size:14px;margin-top:4px}
+.pin p{font-size:13px;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.funnel{display:grid;gap:8px;text-align:center}
+.funnel div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.funnel small{color:var(--sub);font-weight:600}
+.funnel b{display:block;font-size:18px;margin:3px 0}
+.funnel .goal{background:#f2c230;color:#1d1600;border:0}
+.funnel .goal small{color:#5a4700}
+.funnel .ar{border:0;padding:0;color:var(--sub)}
+.ratio{display:grid;gap:12px}
+.ratio .t{display:flex;justify-content:space-between;font-weight:700}
+.ratio .tr{height:10px;background:var(--track);border-radius:99px;margin-top:5px;overflow:hidden}
+.ratio i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box b{display:block;font-size:16px;margin-bottom:4px}
+.box p{margin:4px 0 0;font-size:14.5px}
+.box .k{font-size:13px;color:var(--sub);font-weight:700}
+.box a{color:var(--acc);font-weight:700;word-break:break-all}
+ul{margin:6px 0 0;padding-left:1.2em}
+li{margin:3px 0}
+.note{font-size:13.5px;color:var(--sub)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.tools .r{display:flex;gap:10px;flex-wrap:wrap}
+.empty{text-align:center;padding:48px 20px;color:var(--sub)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--sub);font-size:12px;font-weight:700;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<header class="pad"><div class="in">
+<div><h1>SNS初期診断</h1><p>アカウントURLとスクショを入れると、プロのSNSマーケター目線で採点・問題点・改善策・掛け合わせ企画までまとめます。</p></div>
+<span class="tag" style="background:#ffffff1f;color:#fff">社内用</span>
+</div></header>
+
+<div class="wrap pad">
+<form class="card" id="f">
+<div class="seg" role="radiogroup" aria-label="診断の種類"><label><input type="radio" name="mode" value="shukyaku" checked><span>集客</span></label><label><input type="radio" name="mode" value="saiyo"><span>採用</span></label></div>
+<label>アカウントURL / ID<input id="url" placeholder="https://www.instagram.com/xxxx/" autocomplete="off"></label>
+<label>店名・ブランド名<input id="name" placeholder="例：This is my CHICKEN"></label>
+<div class="row2">
+<label><span id="genreL">業種</span><input id="genre" placeholder="例：チキンバーガー専門店"></label>
+<label>エリア<input id="area" placeholder="例：神戸三宮・加古川"></label>
+</div>
+<div class="row2">
+<label>フォロワー数<input id="fol" inputmode="numeric" placeholder="例：7020"></label>
+<label>投稿数<input id="posts" inputmode="numeric" placeholder="例：144"></label>
+</div>
+<label>メモ <small>強み・お客さんの目的・店舗数・気になる点など</small><textarea id="memo" placeholder="例：国産チキンとオリジナルバンズ。2店舗。多店舗展開を見据えている"></textarea></label>
+<div style="display:grid;gap:8px">
+<span style="font-size:14px;font-weight:600">スクショ <small style="font-weight:400;color:var(--sub)">プロフィール／フィード／リール一覧（再生数）／ハイライト</small></span>
+<div class="drop" id="drop" tabindex="0" role="button">ここにドロップ、またはクリックして選ぶ<br><small id="imgcap"></small></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="thumbs" id="thumbs"></div>
+</div>
+<label class="chk" id="wsWrap"><input type="checkbox" id="ws" checked>Webで店舗情報と参考アカウントも調べる</label>
+<label>提案する会社名<input id="company" placeholder="ATTRIA."></label>
+<button class="main" id="go" type="submit">診断する</button>
+<button type="button" id="stop" hidden>止める</button>
+<div class="status" id="st" aria-live="polite"></div>
+</form>
+
+<div id="out"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>Array.isArray(v)?v:[];
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const col=s=>s>=80?'var(--good)':s>=60?'var(--mid)':'var(--low)';
+const badgeOf=s=>s>=85?'強い土台あり':s>=65?'伸びしろあり':s>=45?'改善で大きく伸びる':'立て直しが必要';
+const LS='snsdiag:v1';
+const MODES={
+shukyaku:{label:'集客',genreL:'業種',genreP:'例：チキンバーガー専門店',memoP:'例：国産チキンとオリジナルバンズ。2店舗。多店舗展開を見据えている',
+role:'店舗ビジネス専門のSNSマーケター（Instagram運用・ローカル集客のプロ）',goal:'お客さんに来店・予約してもらうこと',
+items:[['ブランドの世界観','色・トーン・フォント・コンセプトの統一感、一目でその店と分かるか'],
+['商品写真・シズル感','写真と動画の質、最初の1秒で指が止まるか'],
+['プロフィール設計','名前欄に地域名と業態のキーワード、誰に何がなぜここなのか、CTA、リンク先'],
+['固定投稿','初見の人向けに「こだわり／メニュー・価格／店舗・アクセス」が置かれているか'],
+['ハイライト設計','メニュー・料金・アクセス・口コミ・店舗別の整理、カバーの統一'],
+['フォローする理由','シリーズ企画、人（オーナー・スタッフ）の露出、有益情報、リールの再生数とフォロワー数の比'],
+['来店導線','予約・地図・価格の分かりやすさ、投稿内のCTA、Googleマップとの連動']],
+heavy:['プロフィール設計','フォローする理由','来店導線'],
+funnel:'認知→興味→比較・検討→GOAL（「今度ここ行こう！」保存・共有・来店）',
+depth:'深度1＝そのジャンルに興味がない人 〜 深度5＝もう一度行きたいリピーター',
+themesLead:'商品を見せる発信から、商品が欲しくなる発信へ。',
+pins:'ABOUT US（こだわり）／MENU（人気メニューと価格）／SHOP（店舗・アクセス）が基本形'},
+saiyo:{label:'採用',genreL:'業種・募集職種',genreP:'例：美容室／スタイリスト・アシスタント',memoP:'例：新卒と中途を募集。応募はLINEから。若手の定着率を上げたい',
+role:'採用ブランディング専門のSNSマーケター（Instagram採用・求職者集客のプロ）',goal:'求職者に「ここで働きたい」と思ってもらい、応募・説明会参加・問い合わせにつなげること',
+items:[['会社・職場の世界観','職場の雰囲気・社風・価値観が一目で伝わるか、トーンの統一感'],
+['働く人の見え方','社員・スタッフの顔出し、人柄、先輩の声、働く姿の写真や動画の質'],
+['プロフィール設計','採用アカウントと分かるか、名前欄に業種・職種・エリア・「採用」のキーワード、募集中の明記、応募リンク'],
+['固定投稿','初見の求職者向けに「会社紹介／仕事内容・1日の流れ／募集要項・応募方法」が置かれているか'],
+['ハイライト設計','募集要項・給与と福利厚生・社員インタビュー・よくある質問・応募方法の整理'],
+['フォローする理由','求職者にとっての有益情報、シリーズ企画、リールの再生数とフォロワー数の比、就活・転職層に届いているか'],
+['応募導線','応募フォーム・DM・LINE・説明会・求人サイトへの導線、投稿内のCTA、応募のハードルの低さ']],
+heavy:['プロフィール設計','フォローする理由','応募導線'],
+funnel:'認知→興味→比較・検討→GOAL（「ここで働きたい！」保存・応募・説明会参加）',
+depth:'深度1＝転職・就職を考えていない人 〜 深度5＝応募直前の人',
+themesLead:'求人を見せる発信から、ここで働きたくなる発信へ。',
+pins:'ABOUT US（会社と想い）／WORK（仕事内容・1日の流れ）／RECRUIT（募集要項・応募方法）が基本形'}};
+const modeOf=()=>document.querySelector('input[name=mode]:checked').value;
+function applyMode(){const m=MODES[modeOf()];$('#genreL').textContent=m.genreL;$('#genre').placeholder=m.genreP;$('#memo').placeholder=m.memoP}
+for(const r of document.querySelectorAll('input[name=mode]'))r.onchange=()=>{applyMode();store.set({mode:modeOf()})};
+const store={get(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch{return{}}},set(o){try{localStorage.setItem(LS,JSON.stringify({...store.get(),...o}))}catch{}}};
+
+const SAMPLE={_sample:true,mode:"shukyaku",total:68,account:"instagram.com/thisismychicken01",name:"This is my CHICKEN",
+summary:"ブランディングはある程度できているけど、集客導線とフォローする理由には改善の余地がある。フォロワー7,020人・投稿144件と認知の土台があるから、運用を改善する価値はかなり高い。",
+scores:[
+{item:"ブランドの世界観",score:90,confirmed:true,reason:"黄色×アメリカンで統一され、一目でこの店と分かる。ここは崩さず活かしたい。"},
+{item:"商品写真・シズル感",score:85,confirmed:true,reason:"断面や揚げたて感が伝わる写真が多い。動画で音まで届けるとさらに強くなる。"},
+{item:"プロフィール設計",score:60,confirmed:true,reason:"名前欄に地域名・業態名がなく、検索で見つけてもらえない。店舗情報中心で来店したくなる魅力が弱い。"},
+{item:"固定投稿",score:45,confirmed:true,reason:"3分割画像で固定3枠を使い切っていて、初めて来た人がメニューと場所にたどり着けない。"},
+{item:"ハイライト設計",score:50,confirmed:true,reason:"加古川店と三宮店の情報が整理されておらず、比較・検討の段階で離脱しやすい。"},
+{item:"フォローする理由",score:55,confirmed:false,reason:"商品写真中心で発信が単調。フォローし続ける価値（企画・人・情報）が見えにくい（推測）。"},
+{item:"来店導線",score:60,confirmed:false,reason:"メニュー・価格・アクセスへの導線が弱く、『今度行こう』まで背中を押せていない（推測）。"}],
+problems:[
+{item:"固定投稿",issue:"3分割画像で固定枠を使っている",why:"プロフィールに来た人の多くは固定投稿で店を判断する。ここが世界観だけだと来店に必要な情報が届かない",fix:"ABOUT US／MENU／SHOPの3枠に差し替える",priority:"高"},
+{item:"プロフィール設計",issue:"アカウント名に地域名・業態名が入っていない",why:"Instagram検索は名前欄の言葉を拾う。『三宮 バーガー』で探す人に見つけてもらえない",fix:"名前欄を『店名｜神戸・加古川 チキンバーガー専門店』に",priority:"高"},
+{item:"ハイライト設計",issue:"2店舗の情報が整理されていない",why:"どちらの店に行けばいいか分からないと、比較の段階で離脱する",fix:"三宮店／加古川店／MENU／口コミに整理",priority:"中"},
+{item:"フォローする理由",issue:"商品写真が中心で発信が単調",why:"毎回同じ絵だとフォローする理由が生まれず、リールが非フォロワーに広がりにくい",fix:"店員企画・こだわり解説などシリーズ化",priority:"中"}],
+position:{now:"おしゃれなハンバーガー屋さんの一つ",target:"チキンバーガーという独自カテゴリーの専門店",catch:"「チキンバーガーといえば、This is my CHICKEN」"},
+profile:{name:"This is my CHICKEN｜神戸・加古川 チキンバーガー専門店",bio:"チキンバーガーの新しい常識。\n国産チキン × オリジナル無添加バンズ\n本格チキンバーガー＆シェイク専門店🍔\n📍神戸三宮｜加古川\nTAKE OUT OK！\nメニュー・店舗詳細はこちら↓",note:"営業時間や電話番号はリンク先やハイライトにまとめて、プロフィールでは魅力訴求を優先する。"},
+pins:[{label:"ABOUT US",title:"私たちのこだわり",content:"国産チキンとバンズへのこだわりを1枚目で伝える"},{label:"MENU",title:"人気メニュー紹介",content:"価格付きで、初めての人のおすすめを提示"},{label:"SHOP",title:"店舗・アクセス",content:"2店舗の場所・営業時間・駐車場"}],
+highlights:["三宮店","加古川店","MENU","口コミ","テイクアウト"],
+funnel:[{stage:"認知",place:"リール・広告",voice:"何これ、めっちゃうまそう",content:"シズル感・エンタメ・神戸ローカル"},{stage:"興味",place:"プロフィール",voice:"普通のバーガー屋とは違うんだ",content:"専門性・世界観・こだわり"},{stage:"比較・検討",place:"固定投稿・ハイライト",voice:"メニューは？どこにあるの？",content:"価格・メニュー・口コミ・アクセス"},{stage:"GOAL",place:"保存・友人への共有・来店",voice:"今度ここ行こう！",content:""}],
+themes:[{cat:"食欲・シズル感",theme:"揚げたてチキンの音、肉厚バーガーの断面",why:"音と断面は指が止まる。認知の入口になる"},{cat:"エンタメ",theme:"店員がガチで選ぶおすすめバーガー3選",why:"人が出ると覚えてもらえ、フォローの理由になる"},{cat:"母数獲得",theme:"神戸でまだ知らない人が多いバーガー専門店",why:"地域名で非フォロワーに届く"},{cat:"専門性",theme:"なぜ牛肉ではなくチキンなのか",why:"他店との違いを一言で言える状態をつくる"},{cat:"来店促進",theme:"三宮ランチ・テイクアウト・学生向け企画",why:"行く理由と行くタイミングを具体化する"},{cat:"ファン化",theme:"新メニュー開発会議・期間限定商品の裏側",why:"一度来た人をリピーターにする"}],
+ratio:[{label:"認知・エンタメ・ローカル",pct:40},{label:"商品・シズル感",pct:30},{label:"ブランド・こだわり・人柄",pct:20},{label:"キャンペーン・来店促進",pct:10}],
+depth:[{level:"深度1",mind:"チキンバーガーに興味がない",content:"エンタメ・神戸グルメ"},{level:"深度2",mind:"なんかおいしそう",content:"シズル感・調理動画"},{level:"深度3",mind:"この店が気になる",content:"人気メニュー・こだわり"},{level:"深度4",mind:"行ってみたい",content:"価格・アクセス・口コミ"},{level:"深度5",mind:"もう一度行きたい",content:"新商品・限定メニュー"}],
+cross:[{angle:"チキンバーガー × 店員キャラ",example:"店員が選ぶBEST3、新人が初めて作ってみた",why:"商品だけでは差がつきにくいジャンルで『人』が覚えられる理由になる"},{angle:"専門店 × 神戸ローカル",example:"三宮で1人ランチするならここ",why:"地域ワードで保存されやすく、来店に直結する"},{angle:"アメリカン × 休日の過ごし方",example:"神戸でアメリカ気分を味わう休日",why:"食事ではなく体験として見せると若年層の保存・共有が増える"}],
+benchmarks:[{type:"地方発のバーガー・サンド専門店で、店員が顔出しで企画をしているアカウント",learn:"商品紹介を『人の企画』に変える型",search:"「バーガー 店員 おすすめ」でリール検索"},{type:"多店舗の飲食チェーンで、店舗別ハイライトが整理されているアカウント",learn:"店舗ごとの導線の作り方",search:"「〇〇店 ハイライト」の構成を見る"}],
+examples:[],
+roadmap:[{period:"1か月目",actions:["名前欄・プロフィール文の変更","固定投稿3枠の差し替え","ハイライトを店舗別に整理"]},{period:"2〜3か月目",actions:["シズル系リールを週2本","店員企画をシリーズ化","Googleマップの口コミ導線をつくる"]},{period:"4〜6か月目",actions:["店舗別の集客広告","期間限定商品の裏側でファン化","反応の良い型を横展開"]}],
+proposal:{direction:"単純な飲食店のSNS集客支援ではなく、多店舗展開を見据えた飲食ブランドの育成として提案する",services:["神戸・加古川でのローカル認知拡大","チキンバーガーというカテゴリーの認知拡大","店舗ごとの集客広告","Googleマップとの連動","新規来店とリピート促進"],goal:"「チキンバーガーが食べたい」と思った瞬間に、この店が思い浮かぶ状態をつくる"},
+unknowns:["インサイト（リーチ・保存数）","リールの平均再生数"]};
+
+let files=[],ctl=null,cur=null,limits=null,sample=null,timer=null;
+
+const s0=store.get();
+if(s0.mode&&MODES[s0.mode])document.querySelector(`input[name=mode][value=${s0.mode}]`).checked=true;
+applyMode();
+for(const k of ['url','name','genre','area','fol','posts','memo','company'])if(s0.form?.[k])$('#'+k).value=s0.form[k];
+render(s0.last||SAMPLE);
+
+function render(d){
+cur=d;
+const sc=arr(d.scores);
+const M=MODES[d.mode]||MODES.shukyaku;
+let tw=0,ts=0;for(const s of sc){const w=M.heavy.includes(s.item)?1.5:1;tw+=w;ts+=num(s.score)*w}
+const total=d.total?num(d.total):Math.round(ts/(tw||1));
+const h=[];
+h.push(`<div class="tools"><div>${d._sample?'<span class="tag">サンプル：ChatGPTの診断内容を当てはめた表示例</span>':`<span class="tag">${esc(M.label)}の診断</span> <span class="note">${esc(d.date||'')}</span>`}</div><div class="r"><button type="button" id="copy">テキストでコピー</button></div></div>`);
+h.push(`<section class="card hero"><div><div class="acct">${esc(d.account)}</div><h2>${esc(d.name)}</h2><div class="big">${total}<small> / 100点</small></div><span class="badge">${esc(badgeOf(total))}</span><p>${esc(d.summary)}</p></div>
+<div class="bars">${sc.map(s=>`<div class="bar"><div class="t"><span>${esc(s.item)}${s.confirmed===false?'<span class="guess">推測</span>':''}</span><span>${num(s.score)}点</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,num(s.score)))}%;background:${col(num(s.score))}"></i></div><p>${esc(s.reason)}</p></div>`).join('')}</div></section>`);
+if(arr(d.problems).length)h.push(`<section class="card"><h3>現状の問題点</h3><p class="lead">優先度の高い順。理由まで説明できるように書いています。</p><div class="tbl"><table class="stack"><thead><tr><th>優先度</th><th>項目</th><th>課題</th><th>なぜ問題か</th><th>まずやること</th></tr></thead><tbody>${arr(d.problems).map(p=>`<tr><td class="pri">${esc(p.priority)}</td><td>${esc(p.item)}</td><td><b>${esc(p.issue)}</b></td><td>${esc(p.why)}</td><td>${esc(p.fix)}</td></tr>`).join('')}</tbody></table></div></section>`);
+if(d.position)h.push(`<section class="card"><h3>目指すべきポジション</h3><div class="pos"><div><b>いま</b>${esc(d.position.now)}</div><span class="arw" aria-hidden="true">→</span><div class="to"><b>目指す姿</b>${esc(d.position.target)}</div></div><p class="catch">${esc(d.position.catch)}</p></section>`);
+if(d.profile)h.push(`<section class="card"><h3>プロフィール改善案</h3><div class="prof"><div class="phone"><div class="nm">${esc(d.profile.name)}</div><pre>${esc(d.profile.bio)}</pre></div><div><p style="margin-top:0">${esc(d.profile.note)}</p></div></div></section>`);
+if(arr(d.pins).length||arr(d.highlights).length)h.push(`<section class="card"><h3>固定投稿・ハイライト</h3><div class="pins">${arr(d.pins).map(p=>`<div class="pin"><b>${esc(p.label)}</b><span>${esc(p.title)}</span><p>${esc(p.content)}</p></div>`).join('')}</div>${arr(d.highlights).length?`<div class="chips">${arr(d.highlights).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</section>`);
+if(arr(d.funnel).length)h.push(`<section class="card"><h3>集客の導線設計</h3><div class="funnel">${arr(d.funnel).map((f,i,a)=>`<div class="${i==a.length-1?'goal':''}"><small>${esc(f.stage)}｜${esc(f.place)}</small><b>「${esc(f.voice)}」</b><small>${esc(f.content)}</small></div>${i<a.length-1?'<div class="ar" aria-hidden="true">↓</div>':''}`).join('')}</div></section>`);
+if(arr(d.themes).length)h.push(`<section class="card"><h3>発信テーマ</h3><p class="lead">${esc(M.themesLead)}</p><div class="tbl"><table class="stack"><thead><tr><th>カテゴリー</th><th>テーマ例</th><th>狙い</th></tr></thead><tbody>${arr(d.themes).map(t=>`<tr><td><b>${esc(t.cat)}</b></td><td>${esc(t.theme)}</td><td>${esc(t.why)}</td></tr>`).join('')}</tbody></table></div></section>`);
+if(arr(d.ratio).length)h.push(`<section class="card"><h3>投稿割合の提案</h3><div class="ratio">${arr(d.ratio).map(r=>`<div><div class="t"><span>${esc(r.label)}</span><span>${num(r.pct)}%</span></div><div class="tr"><i style="width:${Math.min(100,num(r.pct))}%"></i></div></div>`).join('')}</div><p class="note">初期運用の仮説としての割合。</p></section>`);
+if(arr(d.depth).length)h.push(`<section class="card"><h3>深度別コンテンツ</h3><div class="tbl"><table class="stack"><thead><tr><th>顧客深度</th><th>顧客心理</th><th>発信内容</th></tr></thead><tbody>${arr(d.depth).map(x=>`<tr><td><b>${esc(x.level)}</b></td><td>${esc(x.mind)}</td><td>${esc(x.content)}</td></tr>`).join('')}</tbody></table></div></section>`);
+if(arr(d.cross).length)h.push(`<section class="card"><h3>掛け合わせで伸びそうな切り口</h3><div class="grid3">${arr(d.cross).map(c=>`<div class="box"><b>${esc(c.angle)}</b><p><span class="k">企画例</span><br>${esc(c.example)}</p><p><span class="k">伸びる理由</span><br>${esc(c.why)}</p></div>`).join('')}</div></section>`);
+if(arr(d.benchmarks).length||arr(d.examples).length)h.push(`<section class="card"><h3>参考にすべきアカウント</h3><div class="grid3">${arr(d.benchmarks).map(b=>`<div class="box"><b>${esc(b.type)}</b><p><span class="k">盗むポイント</span><br>${esc(b.learn)}</p><p><span class="k">探し方</span><br>${esc(b.search)}</p></div>`).join('')}${arr(d.examples).map(e=>{const u=String(e.url||'');return `<div class="box"><b>${esc(e.name)}</b><p>${esc(e.why)}</p>${/^https:\/\//.test(u)?`<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`:''}<p class="note">Web検索で見つけたもの。提案に使う前に実在と最新の状態を確認してください。</p></div>`}).join('')}</div></section>`);
+if(arr(d.roadmap).length)h.push(`<section class="card"><h3>改善ロードマップ</h3><div class="grid3">${arr(d.roadmap).map(r=>`<div class="box"><b>${esc(r.period)}</b><ul>${arr(r.actions).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`).join('')}</div></section>`);
+if(d.proposal)h.push(`<section class="card"><h3>${esc(d.company||'ATTRIA.')}としての提案の方向性</h3><p style="margin-top:0">${esc(d.proposal.direction)}</p><ul>${arr(d.proposal.services).map(a=>`<li>${esc(a)}</li>`).join('')}</ul><p class="catch">${esc(d.proposal.goal)}</p></section>`);
+if(arr(d.unknowns).length||arr(d.sources).length)h.push(`<section class="card"><h3>未確認のこと・情報源</h3>${arr(d.unknowns).length?`<p style="margin-top:0">スクショから確認できなかったので、追加で見たいもの：</p><ul>${arr(d.unknowns).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}${arr(d.sources).length?`<p>参照したWebページ：</p><ul>${arr(d.sources).filter(s=>/^https?:\/\//.test(s.url||'')).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('')}</ul>`:''}</section>`);
+$('#out').innerHTML=h.join('');
+$('#copy').onclick=copyText;
+}
+
+function toText(d){
+const L=[];const p=x=>L.push(x);
+p(`【${d.name}】SNS初期診断（${(MODES[d.mode]||MODES.shukyaku).label}）`);p(d.account||'');p('');p(d.summary||'');p('');
+p('■ 項目別評価');for(const s of arr(d.scores))p(`・${s.item}：${s.score}点${s.confirmed===false?'（推測）':''}　${s.reason}`);
+p('');p('■ 現状の問題点');for(const x of arr(d.problems))p(`［${x.priority}］${x.item}：${x.issue}\n　なぜ：${x.why}\n　まず：${x.fix}`);
+if(d.position){p('');p('■ 目指すべきポジション');p(`いま：${d.position.now}\n目指す姿：${d.position.target}\n${d.position.catch}`)}
+if(d.profile){p('');p('■ プロフィール改善案');p(`名前欄：${d.profile.name}`);p(d.profile.bio);p(d.profile.note)}
+if(arr(d.pins).length){p('');p('■ 固定投稿');for(const x of arr(d.pins))p(`・${x.label}｜${x.title}：${x.content}`)}
+if(arr(d.highlights).length)p('ハイライト：'+arr(d.highlights).join(' / '));
+if(arr(d.funnel).length){p('');p('■ 導線設計');p(arr(d.funnel).map(f=>`${f.stage}（${f.place}）「${f.voice}」${f.content?' '+f.content:''}`).join('\n↓\n'))}
+if(arr(d.themes).length){p('');p('■ 発信テーマ');for(const x of arr(d.themes))p(`・${x.cat}：${x.theme}（${x.why}）`)}
+if(arr(d.ratio).length){p('');p('■ 投稿割合');for(const x of arr(d.ratio))p(`・${x.label} ${x.pct}%`)}
+if(arr(d.depth).length){p('');p('■ 深度別コンテンツ');for(const x of arr(d.depth))p(`・${x.level}｜${x.mind} → ${x.content}`)}
+if(arr(d.cross).length){p('');p('■ 掛け合わせの切り口');for(const x of arr(d.cross))p(`・${x.angle}：${x.example}（${x.why}）`)}
+if(arr(d.roadmap).length){p('');p('■ ロードマップ');for(const x of arr(d.roadmap))p(`・${x.period}：${arr(x.actions).join('、')}`)}
+if(d.proposal){p('');p(`■ ${d.company||'ATTRIA.'}としての提案`);p(d.proposal.direction);for(const x of arr(d.proposal.services))p('・'+x);p(d.proposal.goal)}
+return L.join('\n');
+}
+async function copyText(){const b=$('#copy');try{await navigator.clipboard.writeText(toText(cur));b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='テキストでコピー',2000)}
+
+function setSt(t,err){const s=$('#st');s.textContent=t;s.classList.toggle('err',!!err)}
+function thumbs(){
+$('#thumbs').innerHTML=files.map((f,i)=>`<div><img alt="スクショ${i+1}" src="${URL.createObjectURL(f)}"><button type="button" data-i="${i}" aria-label="スクショ${i+1}を外す">×</button></div>`).join('');
+const max=limits?.images?.maxCount;$('#imgcap').textContent=files.length?`${files.length}枚${max?` / 最大${max}枚`:''}`:(max?`最大${max}枚`:'');
+}
+function addFiles(list){
+const ok=limits?.images?.mediaTypes||['image/png','image/jpeg','image/webp','image/gif'];
+for(const f of list){if(ok.includes(f.type))files.push(f)}
+const max=limits?.images?.maxCount||20;if(files.length>max){files=files.slice(0,max);setSt(`スクショは${max}枚までです`,true)}
+thumbs();
+}
+$('#thumbs').onclick=e=>{const i=e.target.dataset?.i;if(i!=null){files.splice(Number(i),1);thumbs()}};
+const drop=$('#drop');
+drop.onclick=()=>$('#file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+$('#file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
+drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files)};
+
+const v=id=>$('#'+id).value.trim();
+function prompt(f,n){
+const M=MODES[f.mode];
+return `あなたは${M.role}です。
+${f.company}の営業担当が、初回提案の前に行う「${M.label}目的のInstagram初期診断」をしてください。このアカウントのゴールは「${M.goal}」です。すべての評価と提案をこのゴールから逆算してください。忖度なしで、ただし具体的で、相手が納得できる理由を必ず添えてください。
+
+# 対象アカウント
+- URL / ID: ${f.url||'（未入力）'}
+- 店名・ブランド名: ${f.name||'（未入力）'}
+- ${M.genreL}: ${f.genre||'（未入力）'}
+- エリア: ${f.area||'（未入力）'}
+- フォロワー数: ${f.fol||'（未入力）'} / 投稿数: ${f.posts||'（未入力）'}
+- メモ: ${f.memo||'（なし）'}
+- 添付スクショ: ${n}枚${n?'（プロフィール・フィード・固定投稿・リール一覧・ハイライトなど。まず何が写っているか読み取ってから診断すること）':'（なし。店舗情報とWebで分かることからの暫定診断になる）'}
+
+# 診断のルール
+1. スクショに写っている事実を最優先する。見えないこと・確認できないことは推測として扱い、その項目は confirmed:false、reason に「（推測）」と書く。数字をでっちあげない。
+2. 次の7項目を0〜100点で採点する。基準：90以上＝同業の見本レベル／70〜89＝できているが伸ばせる／50〜69＝形はあるが機能が弱い／49以下＝未整備で機会損失。
+${M.items.map(([a,b])=>`   - ${a}：${b}`).join('\n')}
+   item には上の項目名をそのまま使う。
+3. reason・why は「事実（何が見えたか）→なぜ問題か（ユーザー心理・アルゴリズム・来店行動）」の順で1〜2文。抽象語だけで終わらせない。
+4. 問題点は影響の大きい順に3〜6件。priority は「高」「中」「低」。
+5. プロフィール改善案・固定投稿・発信テーマは、この${f.mode==='saiyo'?'会社の魅力と募集職種':'店の強みとエリア'}を使って、そのまま使える具体的な文面にする。固定投稿は${M.pins}。導線は ${M.funnel} の4段階。深度は ${M.depth}。
+6. 掛け合わせ（cross）は「ジャンル × 切り口」で3〜4件。同業で伸びている型と、別ジャンルから持ち込める型を混ぜる。
+7. 参考アカウント（benchmarks）は「どんなアカウントを探すべきか」の型で書く。実在アカウント名は、Web検索で存在を確認できたものだけ examples に入れ、URLを付ける。確認できなければ examples は空配列。
+8. 口調はプロのSNSマーケターのフランクな話し言葉（「〜だと思う」「〜したい」「〜がもったいない」）。日本語。
+
+# 出力
+次の形のJSONだけを返す（他の文章は書かない）:
+{"account":"表示用のアカウントURLかID","name":"店名","summary":"2〜3文の総評",
+"scores":[{"item":"${M.items[0][0]}","score":0,"confirmed":true,"reason":""},…7項目すべて上の順で],
+"problems":[{"item":"","issue":"","why":"","fix":"","priority":"高"}],
+"position":{"now":"","target":"","catch":"「〇〇といえば、店名」のような一言"},
+"profile":{"name":"名前欄の案","bio":"改行入りのプロフィール文の案","note":"補足"},
+"pins":[{"label":"ABOUT US","title":"","content":""},…3件],
+"highlights":["ハイライト名",…],
+"funnel":[{"stage":"認知","place":"","voice":"お客さんの心の声","content":""},{"stage":"興味",…},{"stage":"比較・検討",…},{"stage":"GOAL","place":"","voice":"","content":""}],
+"themes":[{"cat":"","theme":"","why":""},…6〜10件],
+"ratio":[{"label":"","pct":40},…合計100],
+"depth":[{"level":"深度1","mind":"","content":""},…深度5まで],
+"cross":[{"angle":"","example":"","why":""}],
+"benchmarks":[{"type":"","learn":"","search":""}],
+"examples":[{"name":"","url":"https://…","why":""}],
+"roadmap":[{"period":"1か月目","actions":[""]},{"period":"2〜3か月目","actions":[""]},{"period":"4〜6か月目","actions":[""]}],
+"proposal":{"direction":"","services":[""],"goal":""},
+"unknowns":["確認できなかったので追加で見たいもの"]}`;
+}
+
+$('#f').onsubmit=async e=>{
+e.preventDefault();
+if(!sample){setSt('この画面ではClaudeを呼び出せません。claude.aiで開いてください。',true);return}
+const f={mode:modeOf(),url:v('url'),name:v('name'),genre:v('genre'),area:v('area'),fol:v('fol'),posts:v('posts'),memo:v('memo'),company:v('company')||'ATTRIA.'};
+if(!f.url&&!f.name&&!files.length){setSt('URL・店名・スクショのどれかを入れてください',true);return}
+store.set({form:f});
+const ws=$('#ws').checked&&!!limits?.webSearch;
+ctl=new AbortController();
+$('#go').disabled=true;$('#stop').hidden=false;
+const t0=Date.now();let chars=0;
+const tick=()=>setSt(`診断中… ${Math.round((Date.now()-t0)/1000)}秒${chars?`（書き出し ${chars}文字）`:'（スクショを読んで考えています。1〜3分かかります）'}`);
+tick();timer=setInterval(tick,1000);
+try{
+const opts={modelTier:'complex',signal:ctl.signal,onText:({text})=>{chars=text.length},cache:false};
+if(files.length)opts.images=files;
+let srcs=[];
+let d;
+if(ws){
+const r=await sample(prompt(f,files.length)+'\n\nWeb検索で店舗の公式情報・紹介記事と、参考になる実在アカウントを調べてから診断すること。',{...opts,webSearch:true});
+srcs=arr(r.sources);
+d=parseJSON(r.text);
+}else d=await sample.json(prompt(f,files.length),opts);
+if(!d||!Array.isArray(d.scores))throw{code:'invalid_json'};
+d.mode=f.mode;d.company=f.company;d.sources=srcs;d.date=new Date().toLocaleString('ja-JP',{dateStyle:'medium',timeStyle:'short'});
+render(d);store.set({last:d});setSt('診断が終わりました');
+$('#out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}catch(err){
+const m={cancelled:'止めました',not_granted:'Claudeの利用が許可されませんでした',sampling_disabled:'このアカウントではClaudeを呼び出せません',rate_limited:'利用上限に達しました。少し時間をおいてください',image_rejected:'読み込めないスクショがあります。別の画像にしてください',images_unavailable:'この画面ではスクショを送れません',invalid_json:'結果の形が崩れました。もう一度試してください',refused:'この内容では診断できませんでした',prompt_too_large:'入力が大きすぎます。スクショを減らしてください',session_expired:'claude.aiに再ログインしてください'};
+setSt(m[err?.code]||'うまくいきませんでした。もう一度試してください',err?.code!=='cancelled');
+}finally{clearInterval(timer);$('#go').disabled=false;$('#stop').hidden=true}
+};
+$('#stop').onclick=()=>ctl?.abort();
+
+function parseJSON(t){
+const s=String(t||'');const f=s.match(/```(?:json)?\s*([\s\S]*?)```/);const body=f?f[1]:s;
+const a=body.indexOf('{'),b=body.lastIndexOf('}');if(a<0||b<a)return null;
+try{return JSON.parse(body.slice(a,b+1))}catch{return null}
+}
+
+(async()=>{
+sample=await window.claude?.use?.('sample');
+if(!sample){setSt('claude.aiで開くと診断できます（いまはサンプル表示）');return}
+limits=await sample.limits().catch(()=>null);
+if(!limits?.images){drop.hidden=true;$('#imgcap').textContent=''}
+if(!limits?.webSearch){$('#wsWrap').hidden=true}
+thumbs();
+})();
+}
+</script>
