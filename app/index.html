@@ -179,6 +179,14 @@ details.more[open] > summary { margin-bottom: 10px; }
 .commit-sum p { margin: 4px 0 0; font-size: 12px; color: var(--side-muted); }
 .commit-sum .eyebrow { color: var(--side-muted); }
 td input.cell { width: 92px; text-align: right; background: var(--field); border: 1px solid var(--line); border-radius: 4px; padding: 5px 7px; font-family: var(--num); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.gplan table { min-width: 100%; }
+.gplan th.gk { text-align: left; white-space: nowrap; position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 150px; }
+.gplan th.gk em { font-style: normal; color: var(--muted); font-size: 11px; }
+.gplan .gfill { display: block; margin-top: 4px; padding: 2px 6px; font-size: 10.5px; }
+.gplan td, .gplan th { vertical-align: top; }
+.gplan .gnow { background: var(--accent-soft); }
+.gplan small.gact { display: block; margin-top: 4px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.gplan b.ok, .panel b.ok { color: var(--good, #1a7f37); } .gplan b.ng, .panel b.ng { color: var(--bad, #c62828); }
 td input.cell::placeholder { color: var(--muted); opacity: .7; }
 tr.now td { background: var(--accent-soft); }
 
@@ -756,7 +764,7 @@ const VER = {
   attract: { name: '集客', en: 'ATTRACT', entry: '問い合わせ', interview: '来店・商談', hire: '成約', goal: '成約数', funnelName: '集客ファネル' }
 };
 const CH = [
-  { k: 'instagram', l: 'Instagram', sub: 'プロフィール・投稿・ストーリーズ', src: 'Meta Business Suite（インサイト）', fields: ['reach', 'profileViews', 'line', 'entry', 'interview', 'hire', 'impressions', 'interactions', 'storyViews', 'storyCompletion', 'linkTaps', 'followers', 'followerGrowth', 'reachF', 'reachN', 'impressionsF', 'impressionsN', 'interactionsF', 'interactionsN', 'unfollows', 'newFollows', 'callTaps', 'routeTaps', 'mailTaps', 'textLinkTaps'] },
+  { k: 'instagram', l: 'Instagram', sub: 'プロフィール・投稿・ストーリーズ', src: 'Meta Business Suite（インサイト）', fields: ['reach', 'profileViews', 'line', 'entry', 'interview', 'hire', 'impressions', 'interactions', 'storyViews', 'storyCompletion', 'storyRate', 'linkTaps', 'followers', 'followerGrowth', 'reachF', 'reachN', 'impressionsF', 'impressionsN', 'interactionsF', 'interactionsN', 'unfollows', 'newFollows', 'callTaps', 'routeTaps', 'mailTaps', 'textLinkTaps'] },
   { k: 'meta', l: 'Meta広告', sub: 'Facebook・Instagram広告', src: 'Meta広告マネージャ', ads: true, fields: ['impressions', 'reach', 'clicks', 'linkTaps', 'spend', 'results'] },
   { k: 'tiktok', l: 'TikTok', sub: 'オーガニック投稿', src: 'TikTok Studio（アナリティクス）', fields: ['views', 'reach', 'profileViews', 'linkTaps', 'followers', 'followerGrowth'] },
   { k: 'tiktokPromote', l: 'TikTokプロモート', sub: '広告配信', src: 'TikTokプロモート / 広告マネージャー', ads: true, fields: ['impressions', 'reach', 'views', 'clicks', 'spend', 'results'] },
@@ -768,7 +776,7 @@ const FIELD = {
   reach: { l: 'リーチ数' }, profileViews: { l: 'プロフィール流入' }, line: { l: 'LINE登録' },
   entry: { l: 'エントリー', u: '件' }, interview: { l: '面接', u: '件' }, hire: { l: '採用数', u: '件' },
   impressions: { l: 'インプレッション（閲覧数）' }, views: { l: '再生数', u: '回' }, storyViews: { l: 'ストーリーズ閲覧数', u: '回' },
-  storyCompletion: { l: 'ストーリーズ閲覧完了率', u: '%' }, linkTaps: { l: 'リンクタップ' }, followers: { l: 'フォロワー数', u: '人' },
+  storyCompletion: { l: 'ストーリーズ閲覧完了率', u: '%' }, storyRate: { l: 'ストーリーズ閲覧率', u: '%' }, linkTaps: { l: 'リンクタップ' }, followers: { l: 'フォロワー数', u: '人' },
   followerGrowth: { l: 'フォロワー増加数（純増）', u: '人' }, clicks: { l: 'クリック数' }, interactions: { l: 'インタラクション' }, unfollows: { l: 'フォロー解除数', u: '人' }, newFollows: { l: '新規フォロワー', u: '人' }, callTaps: { l: '電話タップ' }, routeTaps: { l: '道順タップ' }, mailTaps: { l: 'メールタップ' }, textLinkTaps: { l: 'テキスト内リンクタップ' }, reachF: { l: 'リーチ（フォロワー）' }, reachN: { l: 'リーチ（フォロワー以外）' }, impressionsF: { l: '閲覧数（フォロワー）' }, impressionsN: { l: '閲覧数（フォロワー以外）' }, interactionsF: { l: 'インタラクション（フォロワー）' }, interactionsN: { l: 'インタラクション（フォロワー以外）' }, watchTime: { l: '総再生時間', u: '時間' }, spend: { l: '広告費', u: '円' }, results: { l: '成果数（CV）', u: '件' }
 };
 function fl(k) { const v = VER[S.ver]; if (k === 'entry') return v.entry; if (k === 'interview') return v.interview; if (k === 'hire') return v.goal; return FIELD[k] ? FIELD[k].l : k; }
@@ -776,7 +784,17 @@ function fu(k) { return FIELD[k] && FIELD[k].u || ''; }
 const AGES = ['13-17', '18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
 const DEFAULT_TARGET = { rp: 2.5, pl: 1, le: 10, ei: 25, ih: 50, goal: 3, gReach: null, gProfile: null, gLine: null, gEntry: null, gInterview: null, gFollowers: null };
 // monthly KPI goals: [record key, standard-goal key in targets]
-const GOAL_KEYS = [['followers', 'gFollowers'], ['reach', 'gReach'], ['profileViews', 'gProfile'], ['line', 'gLine'], ['entry', 'gEntry'], ['interview', 'gInterview'], ['hire', 'goal']];
+const GOAL_STD = { followers: 'gFollowers', reach: 'gReach', profileViews: 'gProfile', line: 'gLine', entry: 'gEntry', interview: 'gInterview', hire: 'goal' };
+// main metrics per version (shown first, always on the dashboard); everything in GOAL_ALL can be targeted
+const GOAL_MAIN = { recruit: ['followers', 'reach', 'profileViews', 'line', 'entry', 'interview', 'hire'], attract: ['impressions', 'reach', 'profileViews', 'linkTaps', 'line', 'storyRate'] };
+const GOAL_ALL = ['impressions', 'reach', 'profileViews', 'linkTaps', 'line', 'storyRate', 'entry', 'interview', 'hire', 'followers', 'followerGrowth', 'newFollows', 'interactions', 'storyViews', 'storyCompletion', 'callTaps', 'routeTaps', 'mailTaps', 'textLinkTaps'];
+const GOAL_RATE = { storyRate: 1, storyCompletion: 1 };
+const GOAL_LEAD = { recruit: 'entry', attract: 'line' };
+function goalMain(ver) { return GOAL_MAIN[ver || S.ver] || GOAL_MAIN.recruit; }
+function goalKeys(ver) { const m = goalMain(ver); return m.concat(GOAL_ALL.filter(k => !m.includes(k))); }
+function stdKey(k) { return GOAL_STD[k] || 'g_' + k; }
+function goalLabel(k, ver) { const v = VER[ver || S.ver]; if (k === 'entry') return v.entry; if (k === 'interview') return v.interview; if (k === 'hire') return v.goal; if (k === 'impressions') return 'インプレッション'; if (k === 'profileViews') return 'プロフィール流入'; return FIELD[k] ? FIELD[k].l : k; }
+function goalUnit(k) { if (GOAL_RATE[k]) return '%'; if (['line', 'entry', 'interview', 'hire'].includes(k)) return '件'; return FIELD[k] && FIELD[k].u || ''; }
 const STATUSES = ['契約中', '提案中', '休止中'];
 const HEARING = [
   ['target', '届けたい相手（ターゲット像）'], ['strength', '強み・選ばれる理由'], ['competitor', '競合・比較される相手'],
@@ -1054,30 +1072,45 @@ function ensureRec(ch, m) { const b = bucket(); b[ch] = b[ch] || []; let r = b[c
 function monthsOf(cid, ver) { const b = (S.records[cid || S.current] || {})[ver || S.ver] || {}; const set = new Set(); Object.values(b).forEach(a => a.forEach(r => set.add(r.month))); return [...set].sort(); }
 function curMonth() { if (S.month && /^\d{4}-\d{2}$/.test(S.month)) return S.month; const ms = monthsOf(); return ms.length ? ms[ms.length - 1] : thisMonth(); }
 function goalsFor(m, cid, ver) {
-  const t = tgt(cid, ver), o = (((S.goals[cid || S.current] || {})[ver || S.ver]) || {})[m] || {}, g = {};
-  GOAL_KEYS.forEach(([k, d]) => { g[k] = isNum(o[k]) ? Number(o[k]) : (isNum(t[d]) ? Number(t[d]) : null); });
+  // standard goals only count once someone saved them (no built-in default goal)
+  const t = ((S.targets[cid || S.current] || {})[ver || S.ver]) || {}, o = (((S.goals[cid || S.current] || {})[ver || S.ver]) || {})[m] || {}, g = {};
+  goalKeys(ver).forEach(k => { const d = stdKey(k); g[k] = isNum(o[k]) ? Number(o[k]) : (isNum(t[d]) ? Number(t[d]) : null); });
   return g;
 }
+// story view rate: entered value, else average views per story ÷ followers
+function storyRateOf(m, cid, ver) {
+  const r = rec('instagram', m, cid, ver) || {};
+  if (isNum(r.storyRate)) return Number(r.storyRate);
+  const fo = Number(r.followers); if (!fo) return null;
+  const st = (((S.posts[cid || S.current] || {})[ver || S.ver]) || []).filter(x => x.month === m && x.type === 'story');
+  const vs = st.map(x => x.views).filter(isNum).map(Number);
+  if (vs.length) return Math.round(vs.reduce((a, b) => a + b, 0) / vs.length / fo * 1000) / 10;
+  if (isNum(r.storyViews) && st.length) return Math.round(r.storyViews / st.length / fo * 1000) / 10;
+  return null;
+}
+function goalActual(k, m, cid, ver) { if (k === 'storyRate') return storyRateOf(m, cid, ver); const r = rec('instagram', m, cid, ver) || {}; return isNum(r[k]) ? Number(r[k]) : null; }
 function goalOverride(m) { return (((S.goals[S.current] || {})[S.ver]) || {})[m] || {}; }
 function goalEdit(m) { const c = S.current, v = S.ver; S.goals[c] = S.goals[c] || {}; S.goals[c][v] = S.goals[c][v] || {}; S.goals[c][v][m] = S.goals[c][v][m] || {}; return S.goals[c][v][m]; }
 // commitment: actual vs monthly goal, with a month-end forecast for the running month
 function commit(m, cid, ver) {
-  const r = rec('instagram', m, cid, ver) || {}, g = goalsFor(m, cid, ver);
+  ver = ver || S.ver;
+  const g = goalsFor(m, cid, ver), main = goalMain(ver);
   const now = new Date(), running = m === thisMonth();
   const days = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), elapsed = running ? now.getDate() : days;
-  const items = GOAL_KEYS.map(([k]) => {
-    const a = isNum(r[k]) ? Number(r[k]) : null, goal = g[k];
+  const items = goalKeys(ver).filter(k => main.includes(k) || isNum(g[k])).map(k => {
+    const a = goalActual(k, m, cid, ver), goal = g[k];
     const rt = isNum(goal) && goal > 0 && a !== null ? a / goal * 100 : null;
-    const fc = running && a !== null && elapsed > 0 && k !== 'followers' ? Math.round(a / elapsed * days) : null;
-    return { k, label: fl(k), actual: a, goal, rate: rt, rest: isNum(goal) && a !== null ? Math.max(0, goal - a) : null, forecast: fc, forecastRate: fc !== null && isNum(goal) && goal > 0 ? fc / goal * 100 : null };
+    const fc = running && a !== null && elapsed > 0 && k !== 'followers' && !GOAL_RATE[k] ? Math.round(a / elapsed * days) : null;
+    return { k, label: goalLabel(k, ver), unit: goalUnit(k), main: main.includes(k), actual: a, goal, rate: rt, rest: isNum(goal) && a !== null ? Math.max(0, Math.round((goal - a) * 10) / 10) : null, forecast: fc, forecastRate: fc !== null && isNum(goal) && goal > 0 ? fc / goal * 100 : null };
   });
   const set = items.filter(i => i.rate !== null);
   const overall = set.length ? set.reduce((s2, i) => s2 + Math.min(100, i.rate), 0) / set.length : null;
-  return { items, overall, hit: set.filter(i => i.rate >= 100).length, count: set.length, running, elapsed, days };
+  const lk = GOAL_LEAD[ver] || 'entry', lead = items.find(i => i.k === lk && isNum(i.goal)) || items.find(i => isNum(i.goal)) || items.find(i => i.k === lk) || items[0];
+  return { items, overall, hit: set.filter(i => i.rate >= 100).length, count: set.length, running, elapsed, days, lead };
 }
 function commitTiles(m) {
-  const cm = commit(m), unit = k => k === 'reach' || k === 'profileViews' ? '' : k === 'followers' ? '人' : '件';
-  const items = ui.inReport ? cm.items.filter(i => isNum(i.goal) && i.rate !== null) : cm.items;
+  const cm = commit(m), unit = k => goalUnit(k);
+  const items = ui.inReport ? cm.items.filter(i => isNum(i.goal) && i.rate !== null) : cm.items.filter(i => i.main || isNum(i.goal));
   if (!items.length) return '';
   return '<div class="tiles t3">' + items.map(i => {
     if (!isNum(i.goal)) return '<div class="tile ctile"><span class="lbl">' + I.target + esc(i.label) + '</span><span class="val empty">目標未設定</span><span class="sub">実績 ' + fmt(i.actual) + unit(i.k) + '　<a href="#targets">目標を設定</a></span></div>';
@@ -1089,20 +1122,20 @@ function commitTiles(m) {
   }).join('') + '</div>';
 }
 function commitSummary(m) {
-  const cm = commit(m), e = cm.items.find(i => i.k === 'entry');
+  const cm = commit(m), e = cm.lead, u = e ? e.unit : '';
   return '<div class="commit-sum"><div><div class="eyebrow">総合コミット率</div><div class="big">' + fmtPct(cm.overall) + '</div></div><div><b style="font-size:15px">' + mLabel(m) + '：目標を設定した ' + cm.count + ' 項目のうち ' + cm.hit + ' 項目を達成</b>' +
-    '<p>' + VER[S.ver].entry + ' ' + fmt(e.actual) + ' / ' + fmt(e.goal) + '件（' + fmtPct(e.rate) + '）' + (cm.running ? '　・　' + cm.elapsed + '/' + cm.days + '日経過、' + VER[S.ver].entry + 'の着地見込み ' + fmt(e.forecast) + '件' : '') + '</p>' +
+    (e ? '<p>' + esc(e.label) + ' ' + fmt(e.actual) + ' / ' + fmt(e.goal) + u + '（' + fmtPct(e.rate) + '）' + (cm.running && e.forecast !== null ? '　・　' + cm.elapsed + '/' + cm.days + '日経過、着地見込み ' + fmt(e.forecast) + u : '') + '</p>' : '') +
     '<p>総合コミット率は、目標を設定した各KPIの達成率（1項目あたり上限100%）の平均です。</p></div></div>';
 }
 function commitHistory(m, n) {
-  const ms = monthsOf().filter(x => x <= m).slice(-(n || 6));
-  const e = VER[S.ver].entry;
-  return '<div class="tbl-wrap"><table><thead><tr><th>月</th><th class="n">' + e + ' 目標</th><th class="n">' + e + ' 実績</th><th class="n">' + e + ' コミット率</th><th class="n">' + VER[S.ver].goal + ' 実績/目標</th><th class="n">総合コミット率</th><th>判定</th></tr></thead><tbody>' +
-    ms.map(x => { const cm = commit(x), en = cm.items.find(i => i.k === 'entry'), h = cm.items.find(i => i.k === 'hire'); return '<tr' + (x === m ? ' class="now"' : '') + '><td>' + mLabel(x) + '</td><td class="n">' + fmt(en.goal) + '</td><td class="n">' + fmt(en.actual) + '</td><td class="n"><b>' + fmtPct(en.rate) + '</b></td><td class="n">' + fmt(h.actual) + ' / ' + fmt(h.goal) + '</td><td class="n">' + fmtPct(cm.overall) + '</td><td>' + (en.rate === null ? '<span class="chip">—</span>' : en.rate >= 100 ? '<span class="chip good">' + e + '達成</span>' : '<span class="chip bad">未達</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  const ms = monthsOf().filter(x => x <= m).slice(-(n || 6)), l0 = commit(m).lead, e = l0 ? l0.label : '';
+  return '<div class="tbl-wrap"><table><thead><tr><th>月</th><th class="n">' + esc(e) + ' 目標</th><th class="n">' + esc(e) + ' 実績</th><th class="n">' + esc(e) + ' コミット率</th><th class="n">達成項目</th><th class="n">総合コミット率</th><th>判定</th></tr></thead><tbody>' +
+    ms.map(x => { const cm = commit(x), en = cm.items.find(i => l0 && i.k === l0.k) || {}; return '<tr' + (x === m ? ' class="now"' : '') + '><td>' + mLabel(x) + '</td><td class="n">' + fmt(en.goal) + '</td><td class="n">' + fmt(en.actual) + '</td><td class="n"><b>' + fmtPct(en.rate) + '</b></td><td class="n">' + (cm.count ? cm.hit + ' / ' + cm.count : '—') + '</td><td class="n">' + fmtPct(cm.overall) + '</td><td>' + (cm.overall === null ? '<span class="chip">—</span>' : cm.hit === cm.count ? '<span class="chip good">全項目達成</span>' : cm.overall >= 80 ? '<span class="chip acc">あと一歩</span>' : '<span class="chip bad">未達</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>';
 }
 function commitChart(m) {
-  const ms = monthsOf().filter(x => x <= m).slice(-6), cms = ms.map(x => commit(x));
-  const ser = [{ name: VER[S.ver].entry + ' 実績', values: cms.map(c => c.items.find(i => i.k === 'entry').actual), kind: 'bar', c: 0 }, { name: VER[S.ver].entry + ' 目標', values: cms.map(c => c.items.find(i => i.k === 'entry').goal), kind: 'line', c: 1, dash: true }, { name: '総合コミット率', values: cms.map(c => c.overall), kind: 'line', axis: 'R', c: 4 }];
+  const ms = monthsOf().filter(x => x <= m).slice(-6), cms = ms.map(x => commit(x)), lk = (commit(m).lead || {}).k, ln = goalLabel(lk);
+  const pick = c => c.items.find(i => i.k === lk) || {};
+  const ser = [{ name: ln + ' 実績', values: cms.map(c => pick(c).actual), kind: 'bar', c: 0 }, { name: ln + ' 目標', values: cms.map(c => pick(c).goal), kind: 'line', c: 1, dash: true }, { name: '総合コミット率', values: cms.map(c => c.overall), kind: 'line', axis: 'R', c: 4 }];
   return legend(ser) + '<div class="chart">' + (chart({ labels: ms.map(mShort), series: ser }) || emptyBox('データがありません', '月次データと目標を入力すると表示されます', I.target)) + '</div>';
 }
 function tgt(cid, ver) { const t = ((S.targets[cid || S.current] || {})[ver || S.ver]) || {}; return Object.assign({}, DEFAULT_TARGET, t); }
@@ -1440,7 +1473,7 @@ R.dashboard = () => {
     '<div class="tile ink"><span class="lbl">' + I.pct + 'LINE転換率</span><span class="val">' + fmtPct(rate(r.line, r.profileViews)) + '</span><span class="sub">プロフィール→LINE（目標 ' + fmtPct(t.pl) + '）</span></div>' +
     '<div class="tile"><span class="lbl">' + I.target + v.goal + '</span><span class="val">' + fmt(r.hire) + '<small>/ ' + fmt(goalsFor(m).hire) + '件</small></span><span class="sub">月目標の ' + fmtPct(rate(r.hire, goalsFor(m).hire)) + '</span></div></div>';
   h += '<section class="sec-head"><div><div class="eyebrow">MONTHLY COMMITMENT</div><h2>約束した数字に、どこまで届いたか。</h2><p>月ごとのKPI目標に対する達成率（コミット率）です。目標は「目標設定」で月ごとに変えられます。</p></div><a class="btn" href="#targets">' + I.target + '月間目標を設定</a></section>' + commitSummary(m) + commitTiles(m) +
-    '<div class="split even"><div class="panel"><div class="panel-h"><div class="eyebrow">COMMIT TREND</div><h3 class="bar-title">' + v.entry + 'の目標と実績の推移</h3></div>' + commitChart(m) + '</div><div class="panel"><div class="panel-h"><div class="eyebrow">HISTORY</div><h3 class="bar-title">月別コミット率</h3></div>' + commitHistory(m, 4) + '</div></div>';
+    '<div class="split even"><div class="panel"><div class="panel-h"><div class="eyebrow">COMMIT TREND</div><h3 class="bar-title">' + esc((commit(m).lead || {}).label || v.entry) + 'の目標と実績の推移</h3></div>' + commitChart(m) + '</div><div class="panel"><div class="panel-h"><div class="eyebrow">HISTORY</div><h3 class="bar-title">月別コミット率</h3></div>' + commitHistory(m, 4) + '</div></div>';
   const ms = monthsOf().filter(x => x <= m).slice(-6), rs = ms.map(x => rec('instagram', x) || {});
   const ser1 = [{ name: 'プロフィール流入', values: rs.map(x => x.profileViews), kind: 'line', c: 0, area: true }, { name: 'リーチ', values: rs.map(x => x.reach), kind: 'line', axis: 'R', c: 1, dash: true }];
   h += '<div class="split"><div class="panel"><div class="panel-h"><div class="eyebrow">REACH & PROFILE</div><h3 class="bar-title">届いた先に、次のアクション。</h3><div class="right">' + legend(ser1) + '</div></div>' +
@@ -2163,7 +2196,7 @@ function ganttInput(t, d, isChange) {
      payroll/staff         staff list and mail template                            read/write: owner only
      payroll/s_<id>        one payslip                                             read/write: owner only */
 const OFFICE_KEY = 'orange-insight-office';
-const APP_BUILD = '2026.11.27-1';
+const APP_BUILD = '2026.12.17-1';
 const INV_ST = { draft: '確認待ち', ok: '確認OK', sent: '送信済み', done: '完了' };
 const SLIP_ST = { draft: '下書き', fixed: '確定', sent: '送付済み' };
 const DEF_INV_TPL = { subject: '【請求書】{月}分のご請求（{発行元}）', body: '{宛名} {敬称}\n{担当者}\n\nいつもお世話になっております。\n{発行元}です。\n\n{月}分のご請求書をお送りいたします。\n添付のPDFをご確認ください。\n\nご請求金額：{金額}（税込）\nお支払期限：{期限}\n\nご不明な点がございましたら、お気軽にご連絡ください。\n今後ともよろしくお願いいたします。' };
@@ -2731,7 +2764,7 @@ R.brief = () => {
   if (isNum(r.entry)) res.push(v.entry + ' ' + fmt(r.entry) + '件' + (isNum(r.hire) ? '／' + v.hire + ' ' + fmt(r.hire) + '件' : ''));
   const loc0 = d ? attrLines(d.locations)[0] : null; if (loc0) res.push('フォロワーの地域は' + loc0.l + 'が最多（' + loc0.v + '%）');
   const explicitGoals = !!((S.targets[S.current] || {})[S.ver]) || Object.keys(goalOverride(m)).length > 0;
-  const goalTxt = [['followers', 'フォロワー'], ['entry', v.entry], ['line', 'LINE登録'], ['hire', v.hire]].filter(([k]) => explicitGoals && isNum(g[k])).map(([k, l]) => l + fmt(g[k]) + (k === 'followers' ? '人' : '件')).join('／');
+  const goalTxt = goalMain().filter(k => explicitGoals && isNum(g[k])).map(k => goalLabel(k) + fmt(g[k]) + goalUnit(k)).join('／');
   const acts = (goalTxt ? '★毎月の目標➡' + goalTxt + '\n' : '') + (() => { const o = ui.inReport; ui.inReport = true; const x = suggestions(m); ui.inReport = o; return x; })().slice(0, 2).map(s => '・' + s.t).join('\n');
   const sumImg = ((((S.briefs[S.current] || {})[S.ver] || {})[m]) || {}).img;
   let h = head('BRIEF REPORT', '簡易レポート', cLead() + '　文字はスライド上で直接クリックして書き換えられます。数字は取り込んだデータから自動で入ります。',
@@ -2981,19 +3014,49 @@ R.targets = () => {
   const t = tgt(), v = VER[S.ver];
   const f = (k, label, unit) => '<label class="field"><span>' + label + '</span><div class="suffix"><input type="number" step="any" min="0" id="t_' + k + '" value="' + t[k] + '"><em>' + unit + '</em></div></label>';
   let h = head('TARGET SETTINGS', '基準を、決めよう。', cLead(), '<button class="btn dark" data-act="saveTargets">' + I.check + '保存する</button>');
-  const fv = (k, label, unit) => '<label class="field"><span>' + label + '</span><div class="suffix"><input type="number" step="any" min="0" id="t_' + k + '" value="' + (isNum(t[k]) ? t[k] : '') + '" placeholder="未設定"><em>' + unit + '</em></div></label>';
+  const raw = ((S.targets[S.current] || {})[S.ver]) || {};
+  const fv = (k, label, unit) => '<label class="field"><span>' + label + '</span><div class="suffix"><input type="number" step="any" min="0" id="t_' + k + '" value="' + (isNum(raw[k]) ? raw[k] : '') + '" placeholder="未設定"><em>' + unit + '</em></div></label>';
   h += '<section class="sec-head"><div><div class="eyebrow">CONVERSION TARGETS</div><h2>移行率の目標</h2><p>各段階で何％が次に進めば良いか。ダッシュボードの「5つの壁」と次の一手の提案に使います。</p></div></section>';
   h += '<div class="panel"><div class="grid3">' + f('rp', 'リーチ → プロフィール', '%') + f('pl', 'プロフィール → LINE', '%') + f('le', 'LINE → ' + v.entry, '%') + f('ei', v.entry + ' → ' + v.interview, '%') + f('ih', v.interview + ' → ' + v.hire, '%') + '</div></div>';
-  h += '<section class="sec-head"><div><div class="eyebrow">MONTHLY KPI COMMITMENT</div><h2>毎月の目標件数（コミット）</h2><p>毎月「' + v.entry + '何件」などの目標を決めると、実績との比率をコミット率として表示します。まず標準の月目標を決め、月ごとに変えたいときだけ下の表に入力してください。</p></div></section>';
-  h += '<div class="panel"><div class="panel-h"><h3 class="bar-title">標準の月目標</h3><span class="right hint">空欄の項目はコミット率を計算しません</span></div><div class="grid3">' + fv('gEntry', v.entry + '・月目標', '件') + fv('gInterview', v.interview + '・月目標', '件') + fv('goal', v.goal + '・月目標', '件') + fv('gLine', 'LINE登録・月目標', '件') + fv('gProfile', 'プロフィール流入・月目標', '') + fv('gFollowers', 'フォロワー数・目標', '人') + fv('gReach', 'リーチ数・月目標', '') + '</div>' +
+  h += '<section class="sec-head"><div><div class="eyebrow">MONTHLY KPI COMMITMENT</div><h2>毎月の目標と、コミット率。</h2><p>' + esc(c.name) + '（' + v.name + '）の月ごとの目標です。次月から6ヶ月先まで、月ごとに入力できます。実績が入った月は、目標に対する達成率（コミット率）をその場で表示します。</p></div></section>';
+  h += goalPlan();
+  h += '<div class="panel"><div class="panel-h"><h3 class="bar-title">標準の月目標</h3><span class="right hint">月ごとの欄が空のときに使う値です（空欄の項目はコミット率を計算しません）</span></div><div class="grid3">' +
+    goalMain().map(k => fv(stdKey(k), goalLabel(k) + (k === 'followers' || GOAL_RATE[k] ? '・目標' : '・月目標'), goalUnit(k))).join('') + '</div>' +
     '<div class="row" style="margin-top:16px"><button class="btn dark" data-act="saveTargets">' + I.check + '移行率と標準目標を保存</button></div></div>';
-  const ms = monthsOf(), last = ms.length ? ms[ms.length - 1] : thisMonth(), first = ms.length ? ms[Math.max(0, ms.length - 6)] : thisMonth();
-  const rows = []; let x = first; const endM = addMonth(last > thisMonth() ? last : thisMonth(), 3); while (x <= endM && rows.length < 24) { rows.push(x); x = addMonth(x, 1); }
-  h += '<div class="panel"><div class="panel-h"><h3 class="bar-title">月ごとの目標</h3><span class="right hint">入力すると自動で保存。空欄は標準の月目標を使います</span></div><div class="tbl-wrap"><table><thead><tr><th>月</th>' + GOAL_KEYS.map(([k]) => '<th class="n">' + esc(fl(k)) + '</th>').join('') + '<th class="n">' + v.entry + ' コミット率</th><th></th></tr></thead><tbody>' +
-    rows.map(mo => { const o = goalOverride(mo), g = goalsFor(mo), e = commit(mo).items.find(i => i.k === 'entry'); return '<tr' + (mo === thisMonth() ? ' class="now"' : '') + '><td>' + mLabel(mo) + (mo === thisMonth() ? ' <span class="chip acc">今月</span>' : '') + '</td>' + GOAL_KEYS.map(([k]) => '<td class="n"><input class="cell" type="number" min="0" step="any" data-goal="' + k + '" data-gm="' + mo + '" aria-label="' + esc(mLabel(mo) + ' ' + fl(k)) + '" value="' + (isNum(o[k]) ? o[k] : '') + '" placeholder="' + (isNum(g[k]) ? fmt(g[k]) : '—') + '"></td>').join('') + '<td class="n">' + fmtPct(e.rate) + '</td><td><button class="btn sm ghost" data-act="copyPrevGoal" data-m="' + mo + '">前月をコピー</button></td></tr>'; }).join('') + '</tbody></table></div>' +
-    '<div class="note" style="margin-top:14px"><span class="dot"></span><div><b>コミット率 ＝ 実績 ÷ 目標</b>実績は「月次データ入力」のInstagram欄（LINE登録以降は全媒体の合計）を使います。今月は経過日数から月末の着地見込みも出します。総合コミット率は、目標を設定した各KPIの達成率（1項目あたり上限100%）の平均です。</div></div></div>';
+  h += goalOverview();
   return h;
 };
+// planning grid: rows = metrics, columns = months (optionally the past 3 months, then this month up to N months ahead)
+function goalPlan() {
+  const now = thisMonth(), ahead = ui.gAhead || 6, back = ui.gPast ? 3 : 0, cols = [];
+  for (let i = -back; i <= ahead; i++) cols.push(addMonth(now, i));
+  const main = goalMain(), others = goalKeys().filter(k => !main.includes(k));
+  const anyOther = others.some(k => cols.some(mo => isNum(goalOverride(mo)[k]))), showOther = ui.gOther || anyOther;
+  const cms = {}; cols.forEach(mo => { cms[mo] = commit(mo); });
+  const cell = (k, mo) => {
+    const o = goalOverride(mo), g = goalsFor(mo), it = cms[mo].items.find(i => i.k === k), a = goalActual(k, mo);
+    const rt = it ? it.rate : (isNum(g[k]) && g[k] > 0 && a !== null ? a / g[k] * 100 : null);
+    return '<td class="n' + (mo === now ? ' gnow' : '') + '"><input class="cell" type="number" min="0" step="any" data-goal="' + k + '" data-gm="' + mo + '" aria-label="' + esc(mLabel(mo) + ' ' + goalLabel(k)) + '" value="' + (isNum(o[k]) ? o[k] : '') + '" placeholder="' + (isNum(g[k]) ? fmt(g[k]) : '—') + '">' +
+      (a !== null ? '<small class="gact">実績 ' + fmt(a) + goalUnit(k) + (rt !== null ? '　<b class="' + (rt >= 100 ? 'ok' : 'ng') + '">' + fmtPct(rt) + '</b>' : '') + '</small>' : '') + '</td>';
+  };
+  const row = k => '<tr><th class="gk">' + esc(goalLabel(k)) + (goalUnit(k) ? ' <em>' + goalUnit(k) + '</em>' : '') + '<button class="btn sm ghost gfill" data-act="goalFill" data-k="' + k + '" title="いちばん左に入っている目標を、右の空欄の月へコピー">→ 右へコピー</button></th>' + cols.map(mo => cell(k, mo)).join('') + '</tr>';
+  const head = '<thead><tr><th class="gk">項目</th>' + cols.map(mo => '<th class="n' + (mo === now ? ' gnow' : '') + '">' + mLabel(mo) + (mo === now ? ' <span class="chip acc">今月</span>' : mo === addMonth(now, 1) ? ' <span class="chip">次月</span>' : '') + '<br><button class="btn sm ghost" data-act="copyPrevGoal" data-m="' + mo + '">前月をコピー</button></th>').join('') + '</tr></thead>';
+  const sumRow = '<tr class="total"><th class="gk">総合コミット率</th>' + cols.map(mo => '<td class="n' + (mo === now ? ' gnow' : '') + '"><b>' + fmtPct(cms[mo].overall) + '</b>' + (cms[mo].count ? '<small class="gact">' + cms[mo].hit + ' / ' + cms[mo].count + ' 項目達成</small>' : '') + '</td>').join('') + '</tr>';
+  const seg = (act, cur, opts) => '<div class="seg">' + opts.map(([val, l]) => '<button data-act="' + act + '" data-k="' + val + '" class="' + (String(cur) === String(val) ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
+  return '<div class="panel"><div class="panel-h"><h3 class="bar-title">月ごとの目標（' + (S.ver === 'attract' ? '集客' : '採用') + 'の主要KPI）</h3><div class="right row" style="gap:8px">' + seg('goalAhead', ahead, [[1, '次月まで'], [3, '3ヶ月先'], [6, '6ヶ月先'], [12, '12ヶ月先']]) + seg('goalPast', ui.gPast ? 1 : 0, [[0, '今月から'], [1, '過去3ヶ月も']]) + '</div></div>' +
+    '<div class="tbl-wrap gplan"><table><tbody>' + head.replace('<thead>', '').replace('</thead>', '') + main.map(row).join('') + sumRow + '</tbody></table></div>' +
+    '<div class="row" style="margin:14px 0 6px"><button class="btn sm' + (showOther ? '' : ' ghost') + '" style="white-space:normal;text-align:left;height:auto" data-act="goalOther">' + (showOther ? 'その他の項目を閉じる' : '＋ その他の項目も設定する（フォロワー数・インタラクション・電話タップなど）') + '</button></div>' +
+    (showOther ? '<div class="tbl-wrap gplan"><table><tbody>' + head.replace('<thead>', '').replace('</thead>', '') + others.map(row).join('') + '</tbody></table></div>' : '') +
+    '<div class="note" style="margin-top:14px"><span class="dot"></span><div><b>コミット率 ＝ 実績 ÷ 目標</b>入力すると自動で保存されます。薄い数字は標準の月目標です。実績は「月次データ入力」のInstagram欄を使います。ストーリーズ閲覧率は、入力値がなければ「1本あたりの閲覧数 ÷ フォロワー数」で計算します。今月は経過日数から月末の着地見込みも出します。</div></div></div>';
+}
+// every client's commitment for this month (same version)
+function goalOverview() {
+  const m = thisMonth(), rows = S.clients.filter(c => (c.versions || ['recruit']).includes(S.ver)).map(c => ({ c, cm: commit(m, c.id, S.ver) }));
+  if (rows.length < 2) return '';
+  const main = goalMain();
+  return '<div class="panel"><div class="panel-h"><h3 class="bar-title">全クライアントの今月のコミット率（' + VER[S.ver].name + '）</h3><span class="right hint">' + mLabel(m) + '・クライアント名を押すと切り替え</span></div><div class="tbl-wrap"><table><thead><tr><th>クライアント</th>' + main.map(k => '<th class="n">' + esc(goalLabel(k)) + '</th>').join('') + '<th class="n">総合</th></tr></thead><tbody>' +
+    rows.map(({ c, cm }) => '<tr' + (c.id === S.current ? ' class="now"' : '') + '><td><a href="#targets" data-act="openClient" data-to="targets" data-id="' + c.id + '" data-ver="' + S.ver + '">' + esc(c.name) + '</a></td>' + main.map(k => { const it = cm.items.find(i => i.k === k); return '<td class="n">' + (it && isNum(it.goal) ? (it.rate !== null ? '<b class="' + (it.rate >= 100 ? 'ok' : 'ng') + '">' + fmtPct(it.rate) + '</b>' : '<span class="hint">目標 ' + fmt(it.goal) + '</span>') : '<span class="hint">—</span>') + '</td>'; }).join('') + '<td class="n"><b>' + fmtPct(cm.overall) + '</b></td></tr>').join('') + '</tbody></table></div></div>';
+}
 
 /* ---- editors ---- */
 R.editors = () => {
@@ -3343,7 +3406,7 @@ getSampler().then(sm => { if (sm) { ui.aiReady = true; if (route() === 'csv') re
 const AI_FIELD_HELP = {
   reach: 'リーチ（届いたアカウント数）', profileViews: 'プロフィールへのアクセス・プロフィール表示', line: 'LINE登録・友だち追加', entry: 'エントリー・応募・問い合わせ',
   interview: '面接・来店・商談', hire: '採用・成約・契約', impressions: 'インプレッション・表示回数（Instagramの「閲覧数/Views」もここ）', views: '動画の再生数・視聴回数（TikTok/YouTube）',
-  storyViews: 'ストーリーズの閲覧数', storyCompletion: 'ストーリーズの閲覧完了率(%)', linkTaps: 'リンクのタップ・リンククリック・外部リンク', followers: 'フォロワーの累計数',
+  storyViews: 'ストーリーズの閲覧数', storyCompletion: 'ストーリーズの閲覧完了率(%)', storyRate: 'ストーリーズの閲覧率(%)（1本あたり閲覧数÷フォロワー数）', linkTaps: 'リンクのタップ・リンククリック・外部リンク', followers: 'フォロワーの累計数',
   followerGrowth: 'フォロワーの増加数・新規フォロー数（日ごとの値、YouTubeの「チャンネル登録者」も）', interactions: 'インタラクション（いいね・コメント・保存・シェアの合計、エンゲージメント）', reachF: 'リーチのうちフォロワー', reachN: 'リーチのうちフォロワー以外', impressionsF: '閲覧数のうちフォロワー', impressionsN: '閲覧数のうちフォロワー以外', interactionsF: 'インタラクションのうちフォロワー', interactionsN: 'インタラクションのうちフォロワー以外', watchTime: '総再生時間（時間）', clicks: 'クリック数（リンク以外も含む全体）', spend: '広告費・消化金額', results: '広告の成果数・コンバージョン・結果'
 };
 async function aiRead(f) {
@@ -3791,10 +3854,21 @@ A.postDir = () => { ui.postDir[ui.postType] = -(ui.postDir[ui.postType] || -1); 
 A.postSortBy = el => { const t = ui.postType; if ((ui.postSort[t] || 'views') === el.dataset.k) ui.postDir[t] = -(ui.postDir[t] || -1); else { ui.postSort[t] = el.dataset.k; ui.postDir[t] = -1; } render(); };
 A.togglePostForm = () => { ui.postForm = !ui.postForm; render(); };
 A.delPost = el => arm(el, () => { const list = postsOf(), i = list.findIndex(p => p.id === el.dataset.id); if (i >= 0) list.splice(i, 1); save('削除しました'); render(); });
-A.copyPrevGoal = el => { const m = el.dataset.m, prev = goalsFor(addMonth(m, -1)); const g = goalEdit(m); GOAL_KEYS.forEach(([k]) => { if (isNum(prev[k])) g[k] = prev[k]; }); save(mLabel(addMonth(m, -1)) + 'の目標をコピーしました'); render(); };
+A.goalAhead = el => { ui.gAhead = +el.dataset.k; render(); };
+A.goalPast = el => { ui.gPast = el.dataset.k === '1'; render(); };
+A.goalOther = () => { const main = goalMain(); ui.gOther = !(ui.gOther || goalKeys().some(k => !main.includes(k) && Object.values((S.goals[S.current] || {})[S.ver] || {}).some(o => isNum(o[k])))); if (!ui.gOther) toast('入力済みの項目があるときは表示したままにします'); render(); };
+A.goalFill = el => {
+  const k = el.dataset.k, now = thisMonth(), ahead = ui.gAhead || 6, back = ui.gPast ? 3 : 0, cols = [];
+  for (let i = -back; i <= ahead; i++) cols.push(addMonth(now, i));
+  let val = null, n = 0;
+  cols.forEach(mo => { const o = goalOverride(mo); if (isNum(o[k])) { val = Number(o[k]); return; } if (val !== null) { goalEdit(mo)[k] = val; n++; } });
+  if (val === null) { toast('先に左の月へ目標を入力してください'); return; }
+  save(n ? goalLabel(k) + 'の目標を' + n + 'ヶ月分コピーしました' : 'コピー先の空欄がありません'); render();
+};
+A.copyPrevGoal = el => { const m = el.dataset.m, prev = goalsFor(addMonth(m, -1)); const g = goalEdit(m); goalKeys().forEach(k => { if (isNum(prev[k])) g[k] = prev[k]; }); save(mLabel(addMonth(m, -1)) + 'の目標をコピーしました'); render(); };
 A.saveTargets = () => {
-  const t = {};
-  for (const k of Object.keys(DEFAULT_TARGET)) { const el = $('#t_' + k); if (!el) continue; const v = toNum(el.value); const optional = k[0] === 'g'; if ((v === null && !optional) || (v !== null && v < 0)) { toast('数字を入力してください'); el.focus(); return; } t[k] = v; }
+  const t = Object.assign({}, ((S.targets[S.current] || {})[S.ver]) || {});
+  for (const k of [...new Set(Object.keys(DEFAULT_TARGET).concat(goalKeys().map(stdKey)))]) { const el = $('#t_' + k); if (!el) continue; const v = toNum(el.value); const optional = k[0] === 'g'; if ((v === null && !optional) || (v !== null && v < 0)) { toast('数字を入力してください'); el.focus(); return; } t[k] = v; }
   S.targets[S.current] = S.targets[S.current] || {}; S.targets[S.current][S.ver] = t; save(VER[S.ver].name + 'の目標を保存しました'); render();
 };
 A.delEditor = el => arm(el, () => { S.editors = S.editors.filter(e => e.id !== el.dataset.id); save('削除しました'); render(); });
