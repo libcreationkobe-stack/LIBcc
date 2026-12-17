@@ -303,7 +303,7 @@ drop.ondragleave=()=>drop.classList.remove('on');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files)};
 
 const v=id=>$('#'+id).value.trim();
-function prompt(f,n){
+function prompt(f,n,notes){
 const M=MODES[f.mode];
 return `あなたは${M.role}です。
 ${f.company}の営業担当が、初回提案の前に行う「${M.label}目的のInstagram初期診断」をしてください。このアカウントのゴールは「${M.goal}」です。すべての評価と提案をこのゴールから逆算してください。忖度なしで、ただし具体的で、相手が納得できる理由を必ず添えてください。
@@ -314,7 +314,10 @@ ${f.company}の営業担当が、初回提案の前に行う「${M.label}目的�
 - ${M.genreL}: ${f.genre||'（未入力）'}
 - エリア: ${f.area||'（未入力）'}
 - フォロワー数: ${f.fol||'（未入力）'} / 投稿数: ${f.posts||'（未入力）'}
-- メモ: ${f.memo||'（なし）'}
+- メモ: ${f.memo||'（なし）'}${notes?`
+
+# Web調査メモ（別途調べた事実）
+${notes}`:''}
 - 添付スクショ: ${n}枚${n?'（プロフィール・フィード・固定投稿・リール一覧・ハイライトなど。まず何が写っているか読み取ってから診断すること）':'（なし。店舗情報とWebで分かることからの暫定診断になる）'}
 
 # 診断のルール
@@ -326,8 +329,9 @@ ${M.items.map(([a,b])=>`   - ${a}：${b}`).join('\n')}
 4. 問題点は影響の大きい順に3〜6件。priority は「高」「中」「低」。
 5. プロフィール改善案・固定投稿・発信テーマは、この${f.mode==='saiyo'?'会社の魅力と募集職種':'店の強みとエリア'}を使って、そのまま使える具体的な文面にする。固定投稿は${M.pins}。導線は ${M.funnel} の4段階。深度は ${M.depth}。
 6. 掛け合わせ（cross）は「ジャンル × 切り口」で3〜4件。同業で伸びている型と、別ジャンルから持ち込める型を混ぜる。
-7. 参考アカウント（benchmarks）は「どんなアカウントを探すべきか」の型で書く。実在アカウント名は、Web検索で存在を確認できたものだけ examples に入れ、URLを付ける。確認できなければ examples は空配列。
-8. 口調はプロのSNSマーケターのフランクな話し言葉（「〜だと思う」「〜したい」「〜がもったいない」）。日本語。
+7. 参考アカウント（benchmarks）は「どんなアカウントを探すべきか」の型で書く。実在アカウント名は、Web調査メモに載っているものだけ examples に入れ、URLを付ける。メモにない名前は書かない（examples は空配列でよい）。
+8. 文章は短く。reason・why・fix は各60字以内、themes は6〜8件。JSONの文字列の中で改行するときは \\n と書く。
+9. 口調はプロのSNSマーケターのフランクな話し言葉（「〜だと思う」「〜したい」「〜がもったいない」）。日本語。
 
 # 出力
 次の形のJSONだけを返す（他の文章は書かない）:
@@ -350,6 +354,19 @@ ${M.items.map(([a,b])=>`   - ${a}：${b}`).join('\n')}
 "unknowns":["確認できなかったので追加で見たいもの"]}`;
 }
 
+function research(f){
+const M=MODES[f.mode];
+return `次のInstagramアカウントについてWebで調べ、分かった事実だけを日本語の箇条書きで書いてください。推測や提案は書かないこと。全体で1200字以内。
+- アカウント: ${f.url||'（未入力）'}
+- 名前: ${f.name||'（未入力）'}
+- ${M.genreL}: ${f.genre||'（未入力）'} / エリア: ${f.area||'（未入力）'}
+
+調べること:
+1. 公式サイト・紹介記事から分かること（${f.mode==='saiyo'?'事業内容、社風、募集職種、待遇、拠点':'業態、強み、商品、価格帯、店舗数と場所'}）
+2. メディア掲載や口コミの評判
+3. 同じジャンルでInstagramが伸びている実在アカウント（最大4件）。アカウント名、URL、伸びている理由。存在を確認できたものだけ書く`;
+}
+function fail(code,raw){const e={code};if(raw)e.text=raw;return e}
 $('#f').onsubmit=async e=>{
 e.preventDefault();
 if(!sample){setSt('この画面ではClaudeを呼び出せません。claude.aiで開いてください。',true);return}
@@ -358,35 +375,56 @@ if(!f.url&&!f.name&&!files.length){setSt('URL・店名・スクショのどれ�
 store.set({form:f});
 const ws=$('#ws').checked&&!!limits?.webSearch;
 ctl=new AbortController();
-$('#go').disabled=true;$('#stop').hidden=false;
-const t0=Date.now();let chars=0;
-const tick=()=>setSt(`診断中… ${Math.round((Date.now()-t0)/1000)}秒${chars?`（書き出し ${chars}文字）`:'（スクショを読んで考えています。1〜3分かかります）'}`);
-tick();timer=setInterval(tick,1000);
+$('#go').disabled=true;$('#stop').hidden=false;$('#raw')?.remove();
+const t0=Date.now();let chars=0,phase='';
+const tick=()=>setSt(`${phase} ${Math.round((Date.now()-t0)/1000)}秒${chars?`（書き出し ${chars}文字）`:''}`);
+timer=setInterval(tick,1000);
+let raw='';
 try{
-const opts={modelTier:'complex',signal:ctl.signal,onText:({text})=>{chars=text.length},cache:false};
-if(files.length)opts.images=files;
-let srcs=[];
-let d;
+let notes='',srcs=[];
 if(ws){
-const r=await sample(prompt(f,files.length)+'\n\nWeb検索で店舗の公式情報・紹介記事と、参考になる実在アカウントを調べてから診断すること。',{...opts,webSearch:true});
-srcs=arr(r.sources);
-d=parseJSON(r.text);
-}else d=await sample.json(prompt(f,files.length),opts);
-if(!d||!Array.isArray(d.scores))throw{code:'invalid_json'};
+phase='1/2 Webで調べています…';chars=0;tick();
+try{const r=await sample(research(f),{modelTier:'default',webSearch:true,signal:ctl.signal,cache:false,onText:({text})=>{chars=text.length}});notes=r.text.slice(0,6000);srcs=arr(r.sources)}
+catch(x){if(x?.code==='cancelled')throw x;notes=''}
+}
+phase=(ws?'2/2 ':'')+'スクショを読んで診断しています（1〜3分）…';chars=0;tick();
+const opts={modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>{chars=text.length;raw=text}};
+if(files.length)opts.images=files;
+const r=await sample(prompt(f,files.length,notes),opts);
+raw=r.text;
+const d=parseJSON(raw);
+if(!d||!Array.isArray(d.scores))throw fail(r.truncated?'truncated':'invalid_json',raw);
 d.mode=f.mode;d.company=f.company;d.sources=srcs;d.date=new Date().toLocaleString('ja-JP',{dateStyle:'medium',timeStyle:'short'});
 render(d);store.set({last:d});setSt('診断が終わりました');
 $('#out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 }catch(err){
-const m={cancelled:'止めました',not_granted:'Claudeの利用が許可されませんでした',sampling_disabled:'このアカウントではClaudeを呼び出せません',rate_limited:'利用上限に達しました。少し時間をおいてください',image_rejected:'読み込めないスクショがあります。別の画像にしてください',images_unavailable:'この画面ではスクショを送れません',invalid_json:'結果の形が崩れました。もう一度試してください',refused:'この内容では診断できませんでした',prompt_too_large:'入力が大きすぎます。スクショを減らしてください',session_expired:'claude.aiに再ログインしてください'};
-setSt(m[err?.code]||'うまくいきませんでした。もう一度試してください',err?.code!=='cancelled');
+const m={cancelled:'止めました',not_granted:'Claudeの利用が許可されませんでした',sampling_disabled:'このアカウントではClaudeを呼び出せません',rate_limited:'利用上限に達しました。少し時間をおいてください',image_rejected:'読み込めないスクショがあります。別の画像にしてください',images_unavailable:'この画面ではスクショを送れません',invalid_json:'結果を読み取れませんでした。もう一度押してください（Claudeの出力は下に表示しています）',truncated:'結果が長すぎて途中で切れました。もう一度押してください',refused:'この内容では診断できませんでした',prompt_too_large:'入力が大きすぎます。スクショを減らしてください',session_expired:'claude.aiに再ログインしてください',upstream_error:'通信が途切れました。もう一度押してください'};
+setSt(m[err?.code]||`うまくいきませんでした（${err?.code||'不明'}）。もう一度押してください`,err?.code!=='cancelled');
+const t=err?.text||raw;
+if(t&&err?.code!=='cancelled'){const dd=document.createElement('details');dd.id='raw';dd.className='note';const sm=document.createElement('summary');sm.textContent='Claudeの出力をそのまま見る';const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;max-height:300px;overflow:auto';pre.textContent=t;dd.append(sm,pre);$('#st').after(dd)}
 }finally{clearInterval(timer);$('#go').disabled=false;$('#stop').hidden=true}
 };
 $('#stop').onclick=()=>ctl?.abort();
 
+function fixJSON(s){
+let o='',q=false,bs=false;const st=[];
+for(const c of s){
+if(q){if(bs){bs=false;o+=c;continue}if(c==='\\'){bs=true;o+=c;continue}if(c==='"'){q=false;o+=c;continue}if(c==='\n'){o+='\\n';continue}if(c==='\r')continue;if(c==='\t'){o+='\\t';continue}o+=c;continue}
+if(c==='"')q=true;else if(c==='{'||c==='[')st.push(c==='{'?'}':']');else if(c==='}'||c===']')st.pop();
+o+=c}
+if(q)o+='"';
+o=o.replace(/[,:\s]+$/,'');
+while(st.length)o+=st.pop();
+return o.replace(/,\s*([}\]])/g,'$1');
+}
 function parseJSON(t){
-const s=String(t||'');const f=s.match(/```(?:json)?\s*([\s\S]*?)```/);const body=f?f[1]:s;
-const a=body.indexOf('{'),b=body.lastIndexOf('}');if(a<0||b<a)return null;
-try{return JSON.parse(body.slice(a,b+1))}catch{return null}
+let s=String(t||'').replace(/[“”]/g,'"');
+const f=s.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/);if(f&&f[1].includes('{'))s=f[1];
+const a=s.indexOf('{');if(a<0)return null;
+const b=s.lastIndexOf('}');
+const tries=[];if(b>a)tries.push(s.slice(a,b+1));tries.push(s.slice(a));
+for(const x of tries){for(const y of [x,fixJSON(x)]){try{const v=JSON.parse(y);if(v&&typeof v==='object')return v}catch{}}}
+return null;
 }
 
 (async()=>{
