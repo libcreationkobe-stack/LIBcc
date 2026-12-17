@@ -1,5 +1,5 @@
 <title>SNS初期診断</title>
-<meta name="claude:search" content="Instagramアカウントの初期診断ツール。アカウントURLとプロフィールやリール一覧のスクリーンショットを入れると、プロのSNSマーケター目線で7項目の採点、問題点、プロフィール改善案、発信テーマ、掛け合わせ企画、提案の方向性をレポートにまとめる。営業前のアカウント分析シート、SNS監査レポートのような画面。">
+<meta name="claude:search" content="Instagramアカウントの初期診断ツール。アカウントURLとプロフィールやリール一覧のスクリーンショットを入れると、プロのSNSマーケター目線で7項目の採点、問題点、プロフィール改善案、発信テーマ、掛け合わせ企画、提案の方向性をレポートにまとめ、クライアント向けのPowerPointスライドとして保存できる。営業前のアカウント分析シート、SNS監査レポートのような画面。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -242,7 +242,7 @@ const M=MODES[d.mode]||MODES.shukyaku;
 let tw=0,ts=0;for(const s of sc){const w=M.heavy.includes(s.item)?1.5:1;tw+=w;ts+=num(s.score)*w}
 const total=d.total?num(d.total):Math.round(ts/(tw||1));
 const h=[];
-h.push(`<div class="tools"><div>${d._sample?'<span class="tag">サンプル：ChatGPTの診断内容を当てはめた表示例</span>':`<span class="tag">${esc(M.label)}の診断</span> <span class="note">${esc(d.date||'')}</span>`}</div><div class="r"><button type="button" id="copy">テキストでコピー</button></div></div>`);
+h.push(`<div class="tools"><div>${d._sample?'<span class="tag">サンプル：ChatGPTの診断内容を当てはめた表示例</span>':`<span class="tag">${esc(M.label)}の診断</span> <span class="note">${esc(d.date||'')}</span>`}</div><div class="r"><button type="button" id="copy">テキストでコピー</button><button type="button" id="pptx" class="main" style="font-size:15px">スライドで保存（PPTX）</button></div></div>`);
 h.push(`<section class="card hero"><div><div class="acct">${esc(d.account)}</div><h2>${esc(d.name)}</h2><div class="big">${total}<small> / 100点</small></div><span class="badge">${esc(badgeOf(total))}</span><p>${esc(d.summary)}</p></div>
 <div class="bars">${sc.map(s=>`<div class="bar"><div class="t"><span>${esc(s.item)}${s.confirmed===false?'<span class="guess">推測</span>':''}</span><span>${num(s.score)}点</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,num(s.score)))}%;background:${col(num(s.score))}"></i></div><p>${esc(s.reason)}</p></div>`).join('')}</div></section>`);
 if(arr(d.problems).length)h.push(`<section class="card"><h3>現状の問題点</h3><p class="lead">優先度の高い順。理由まで説明できるように書いています。</p><div class="tbl"><table class="stack"><thead><tr><th>優先度</th><th>項目</th><th>課題</th><th>なぜ問題か</th><th>まずやること</th></tr></thead><tbody>${arr(d.problems).map(p=>`<tr><td class="pri">${esc(p.priority)}</td><td>${esc(p.item)}</td><td><b>${esc(p.issue)}</b></td><td>${esc(p.why)}</td><td>${esc(p.fix)}</td></tr>`).join('')}</tbody></table></div></section>`);
@@ -259,7 +259,140 @@ if(arr(d.roadmap).length)h.push(`<section class="card"><h3>改善ロードマッ
 if(d.proposal)h.push(`<section class="card"><h3>${esc(d.company||'ATTRIA.')}としての提案の方向性</h3><p style="margin-top:0">${esc(d.proposal.direction)}</p><ul>${arr(d.proposal.services).map(a=>`<li>${esc(a)}</li>`).join('')}</ul><p class="catch">${esc(d.proposal.goal)}</p></section>`);
 if(arr(d.unknowns).length||arr(d.sources).length)h.push(`<section class="card"><h3>未確認のこと・情報源</h3>${arr(d.unknowns).length?`<p style="margin-top:0">スクショから確認できなかったので、追加で見たいもの：</p><ul>${arr(d.unknowns).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}${arr(d.sources).length?`<p>参照したWebページ：</p><ul>${arr(d.sources).filter(s=>/^https?:\/\//.test(s.url||'')).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('')}</ul>`:''}</section>`);
 $('#out').innerHTML=h.join('');
-$('#copy').onclick=copyText;
+$('#copy').onclick=copyText;$('#pptx').onclick=savePptx;
+}
+
+//DECK-START
+function buildDeck(P,d,M){
+const F='Yu Gothic',NV='0B1F4B',MG='E0115F',YL='F2C230',INK='0B1630',SUB='55607A',BG='F3F5FA',LN='DDE2EC';
+const A=v=>Array.isArray(v)?v:[];const S=v=>String(v??'');const N=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const pptx=new P();pptx.layout='LAYOUT_WIDE';pptx.title=S(d.name)+' Instagram診断';
+const sc=A(d.scores);let tw=0,ts=0;for(const s of sc){const w=M.heavy.includes(s.item)?1.5:1;tw+=w;ts+=N(s.score)*w}
+const total=d.total?N(d.total):Math.round(ts/(tw||1));
+const badge=total>=85?'強い土台あり':total>=65?'伸びしろあり':total>=45?'改善で大きく伸びる':'立て直しが必要';
+const company=S(d.company||'ATTRIA.');
+const col=s=>s>=80?'1A9E75':s>=60?'E3A008':MG;
+const T=(sl,text,o)=>sl.addText(text,{fontFace:F,color:INK,valign:'top',margin:0,...o});
+let pg=1;
+const page=(title,lead)=>{const sl=pptx.addSlide();sl.background={color:'FFFFFF'};pg++;
+T(sl,title,{x:.6,y:.4,w:12.1,h:.6,fontSize:26,bold:true,color:NV});
+if(lead)T(sl,lead,{x:.6,y:1.0,w:12.1,h:.4,fontSize:13,color:SUB});
+sl.addShape('line',{x:.6,y:7.0,w:12.13,h:0,line:{color:LN,width:.75}});
+T(sl,S(d.name)+'｜Instagramアカウント診断（'+M.label+'）',{x:.6,y:7.08,w:9,h:.3,fontSize:9,color:SUB});
+T(sl,company+'　'+pg,{x:9.7,y:7.08,w:3,h:.3,fontSize:9,color:SUB,align:'right'});
+return sl};
+// 1 cover
+{const sl=pptx.addSlide();sl.background={color:NV};
+sl.addShape('rect',{x:0,y:6.2,w:13.333,h:1.3,fill:{color:'0F2A63'}});
+T(sl,'Instagramアカウント診断レポート',{x:.8,y:1.6,w:11,h:.5,fontSize:18,color:'C6D0EA'});
+T(sl,S(d.name),{x:.8,y:2.2,w:11.5,h:1.4,fontSize:44,bold:true,color:'FFFFFF',fit:'shrink'});
+T(sl,S(d.account),{x:.8,y:3.65,w:11.5,h:.4,fontSize:14,color:'C6D0EA'});
+sl.addShape('roundRect',{x:.8,y:4.3,w:1.9,h:.5,fill:{color:MG},rectRadius:.25});
+T(sl,M.label+'編',{x:.8,y:4.3,w:1.9,h:.5,fontSize:16,bold:true,color:'FFFFFF',align:'center',valign:'middle'});
+T(sl,S(d.date||''),{x:.8,y:6.55,w:6,h:.4,fontSize:13,color:'C6D0EA',valign:'middle'});
+T(sl,company,{x:6.5,y:6.5,w:6,h:.5,fontSize:20,bold:true,color:'FFFFFF',align:'right',valign:'middle'});}
+// 2 summary
+{const sl=page('総評');
+sl.addShape('roundRect',{x:.6,y:1.4,w:4.4,h:5.2,fill:{color:NV},rectRadius:.15});
+T(sl,'現状の総合評価',{x:.9,y:1.8,w:3.8,h:.4,fontSize:14,color:'C6D0EA'});
+sl.addText([{text:String(total),options:{fontSize:96,bold:true,color:'FFFFFF'}},{text:' / 100点',options:{fontSize:22,bold:true,color:'C6D0EA'}}],{x:.9,y:2.3,w:3.9,h:1.8,fontFace:F,margin:0,valign:'middle'});
+sl.addShape('roundRect',{x:.9,y:4.4,w:2.8,h:.55,fill:{color:MG},rectRadius:.27});
+T(sl,badge,{x:.9,y:4.4,w:2.8,h:.55,fontSize:15,bold:true,color:'FFFFFF',align:'center',valign:'middle'});
+T(sl,'※スクリーンショットと公開情報から判断した仮評価です',{x:.9,y:5.7,w:3.9,h:.6,fontSize:10,color:'C6D0EA'});
+T(sl,S(d.summary),{x:5.5,y:1.5,w:7.2,h:5,fontSize:20,lineSpacingMultiple:1.4,fit:'shrink'});}
+// 3 scores
+{const sl=page('項目別の評価','点数ごとに、確認できた事実と理由をまとめています。');
+const top=1.55,rh=Math.min(.76,5.3/Math.max(sc.length,1));
+sc.forEach((s,i)=>{const y=top+i*rh,v=Math.max(0,Math.min(100,N(s.score)));
+T(sl,S(s.item)+(s.confirmed===false?'（推測）':''),{x:.6,y,w:2.9,h:rh-.1,fontSize:13,bold:true,valign:'middle'});
+T(sl,v+'点',{x:3.5,y,w:.8,h:rh-.1,fontSize:15,bold:true,color:col(v),valign:'middle',align:'right'});
+sl.addShape('roundRect',{x:4.5,y:y+rh/2-.13,w:2.6,h:.16,fill:{color:'E8EBF2'},rectRadius:.08});
+if(v>0)sl.addShape('roundRect',{x:4.5,y:y+rh/2-.13,w:2.6*v/100,h:.16,fill:{color:col(v)},rectRadius:.08});
+T(sl,S(s.reason),{x:7.35,y,w:5.4,h:rh-.08,fontSize:11.5,color:SUB,valign:'middle',fit:'shrink'});
+if(i<sc.length-1)sl.addShape('line',{x:.6,y:y+rh-.04,w:12.13,h:0,line:{color:LN,width:.5}});});}
+// table helper
+const table=(title,lead,head,rows,colW,per=5)=>{if(!rows.length)return;
+for(let i=0;i<rows.length;i+=per){const sl=page(title+(rows.length>per?`（${i/per+1}）`:''),lead);
+const hd=head.map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:NV},fontSize:11}}));
+sl.addTable([hd,...rows.slice(i,i+per).map(r=>r.map((c,j)=>({text:S(c),options:{fontSize:12,color:j===0&&head[0]==='優先度'?MG:INK,bold:j<=1}})))],{x:.6,y:1.55,w:12.13,colW,fontFace:F,border:{type:'solid',color:LN,pt:.75},valign:'middle',margin:.08,rowH:.5});}};
+table('現状の問題点','影響の大きい順に並べています。',['優先度','項目','課題','なぜ問題か','まずやること'],A(d.problems).map(p=>[p.priority,p.item,p.issue,p.why,p.fix]),[.9,1.7,2.8,3.6,3.13]);
+// position
+if(d.position){const sl=page('目指すべきポジション');
+const box=(x,lab,txt,fill)=>{sl.addShape('roundRect',{x,y:1.6,w:5.4,h:2.4,fill:{color:fill},rectRadius:.12});T(sl,lab,{x:x+.35,y:1.85,w:4.7,h:.4,fontSize:13,bold:true,color:SUB});T(sl,S(txt),{x:x+.35,y:2.3,w:4.7,h:1.5,fontSize:20,bold:true,fit:'shrink'})};
+box(.6,'いま',d.position.now,BG);box(7.33,'目指す姿',d.position.target,'FDE7EF');
+sl.addShape('rightArrow',{x:6.2,y:2.5,w:.9,h:.6,fill:{color:MG}});
+T(sl,S(d.position.catch),{x:.6,y:4.6,w:12.13,h:1.6,fontSize:30,bold:true,color:MG,align:'center',valign:'middle',fit:'shrink'});}
+// profile
+if(d.profile){const sl=page('プロフィール改善案','そのまま使える文面の案です。');
+sl.addShape('roundRect',{x:.6,y:1.55,w:6.2,h:5.2,fill:{color:BG},line:{color:LN,width:.75},rectRadius:.2});
+T(sl,'名前欄',{x:.95,y:1.8,w:5.5,h:.3,fontSize:11,bold:true,color:SUB});
+T(sl,S(d.profile.name),{x:.95,y:2.1,w:5.5,h:.8,fontSize:16,bold:true,fit:'shrink'});
+T(sl,'プロフィール文',{x:.95,y:3.0,w:5.5,h:.3,fontSize:11,bold:true,color:SUB});
+T(sl,S(d.profile.bio),{x:.95,y:3.3,w:5.5,h:3.2,fontSize:14,lineSpacingMultiple:1.25,fit:'shrink'});
+T(sl,'ポイント',{x:7.3,y:1.6,w:5.4,h:.4,fontSize:14,bold:true,color:NV});
+T(sl,S(d.profile.note),{x:7.3,y:2.05,w:5.4,h:4.5,fontSize:16,lineSpacingMultiple:1.4,fit:'shrink'});}
+// pins
+if(A(d.pins).length){const sl=page('固定投稿・ハイライトの改善案','初めてプロフィールに来た人に必要な情報を、固定投稿3枠で届けます。');
+A(d.pins).slice(0,3).forEach((p,i)=>{const x=.6+i*4.15;sl.addShape('roundRect',{x,y:1.55,w:3.85,h:3.9,fill:{color:YL},rectRadius:.12});
+T(sl,S(p.label),{x:x+.3,y:3.15,w:3.3,h:.6,fontSize:24,bold:true,color:'1D1600'});
+T(sl,S(p.title),{x:x+.3,y:3.75,w:3.3,h:.45,fontSize:15,bold:true,color:'1D1600'});
+T(sl,S(p.content),{x:x+.3,y:4.25,w:3.3,h:1.0,fontSize:11.5,color:'3A3000',fit:'shrink'});});
+const hl=A(d.highlights);if(hl.length){T(sl,'ハイライト',{x:.6,y:5.75,w:2,h:.4,fontSize:13,bold:true,color:NV});
+let x=2.0;hl.slice(0,7).forEach(h=>{const w=Math.min(2.6,.5+S(h).length*.2);sl.addShape('roundRect',{x,y:5.72,w,h:.46,fill:{color:BG},line:{color:LN,width:.75},rectRadius:.23});T(sl,S(h),{x,y:5.72,w,h:.46,fontSize:12,bold:true,align:'center',valign:'middle'});x+=w+.15});}}
+// funnel
+if(A(d.funnel).length){const sl=page(M.label==='採用'?'応募までの導線設計':'来店までの導線設計');const f=A(d.funnel).slice(0,4),w=2.75,g=.38;
+f.forEach((s,i)=>{const x=.6+i*(w+g),last=i===f.length-1;
+sl.addShape('roundRect',{x,y:1.7,w,h:4.4,fill:{color:last?YL:BG},line:{color:last?YL:LN,width:.75},rectRadius:.12});
+T(sl,S(s.stage),{x:x+.25,y:1.95,w:w-.5,h:.45,fontSize:18,bold:true,color:last?'1D1600':NV});
+T(sl,S(s.place),{x:x+.25,y:2.45,w:w-.5,h:.6,fontSize:11,color:last?'5A4700':SUB});
+T(sl,'「'+S(s.voice)+'」',{x:x+.25,y:3.1,w:w-.5,h:1.5,fontSize:16,bold:true,color:last?'1D1600':INK,fit:'shrink'});
+T(sl,S(s.content),{x:x+.25,y:4.7,w:w-.5,h:1.2,fontSize:11,color:last?'3A3000':SUB,fit:'shrink'});
+if(!last)sl.addShape('rightArrow',{x:x+w+.06,y:3.7,w:.26,h:.4,fill:{color:MG}});});}
+// themes
+table('発信テーマ',M.themesLead,['カテゴリー','テーマ例','狙い'],A(d.themes).map(t=>[t.cat,t.theme,t.why]),[2.4,4.8,4.93],8);
+// ratio + depth
+if(A(d.ratio).length||A(d.depth).length){const sl=page('投稿割合と深度別コンテンツ');
+T(sl,'投稿割合の提案',{x:.6,y:1.5,w:5.4,h:.4,fontSize:15,bold:true,color:NV});
+A(d.ratio).slice(0,6).forEach((r,i)=>{const y=2.05+i*.8,v=Math.max(0,Math.min(100,N(r.pct)));
+T(sl,S(r.label),{x:.6,y,w:4.4,h:.35,fontSize:12.5,bold:true});T(sl,v+'%',{x:5.0,y,w:1,h:.35,fontSize:13,bold:true,color:MG,align:'right'});
+sl.addShape('roundRect',{x:.6,y:y+.4,w:5.4,h:.16,fill:{color:'E8EBF2'},rectRadius:.08});if(v)sl.addShape('roundRect',{x:.6,y:y+.4,w:5.4*v/100,h:.16,fill:{color:MG},rectRadius:.08});});
+T(sl,'※初期運用の仮説としての割合',{x:.6,y:6.5,w:5.4,h:.3,fontSize:10,color:SUB});
+if(A(d.depth).length){T(sl,'深度別コンテンツ',{x:6.6,y:1.5,w:6,h:.4,fontSize:15,bold:true,color:NV});
+sl.addTable([['深度','お客さんの心理','発信内容'].map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:NV},fontSize:11}})),...A(d.depth).slice(0,6).map(x=>[S(x.level),S(x.mind),S(x.content)].map((c,j)=>({text:c,options:{fontSize:11,bold:j===0}})))],{x:6.6,y:2.0,w:6.13,colW:[1.0,2.5,2.63],fontFace:F,color:INK,border:{type:'solid',color:LN,pt:.75},valign:'middle',margin:.08,rowH:.55});}}
+// cross
+const cards=(title,lead,items)=>{if(!items.length)return;const sl=page(title,lead);const n=Math.min(items.length,4),cols=n===4?2:n,w=(12.13-.23*(cols-1))/cols,h=n===4?2.45:4.9;
+items.slice(0,4).forEach((c,i)=>{const x=.6+(i%cols)*(w+.23),y=1.55+Math.floor(i/cols)*(h+.15);
+sl.addShape('roundRect',{x,y,w,h:h-.05,fill:{color:BG},line:{color:LN,width:.75},rectRadius:.1});
+T(sl,c[0],{x:x+.3,y:y+.2,w:w-.6,h:.8,fontSize:16,bold:true,color:NV,fit:'shrink'});
+sl.addText([{text:c[1]+'\n',options:{bold:true,color:SUB,fontSize:11.5}},{text:c[2]+'\n\n',options:{fontSize:14}},{text:c[3]+'\n',options:{bold:true,color:SUB,fontSize:11.5}},{text:c[4],options:{fontSize:14}}],{x:x+.3,y:y+1.1,w:w-.6,h:h-1.35,fontFace:F,color:INK,valign:'top',margin:0,lineSpacingMultiple:1.2,fit:'shrink'});});};
+cards('掛け合わせで伸びそうな切り口','同業で伸びている型と、別ジャンルから持ち込める型を組み合わせています。',A(d.cross).map(c=>[S(c.angle),'企画例',S(c.example),'伸びる理由',S(c.why)]));
+cards('参考にすべきアカウント','この特徴を持つアカウントから、型を取り入れます。',A(d.benchmarks).map(b=>[S(b.type),'取り入れるポイント',S(b.learn),'探し方',S(b.search)]));
+// roadmap
+if(A(d.roadmap).length){const sl=page('改善ロードマップ');const r=A(d.roadmap).slice(0,3),w=(12.13-.3*(r.length-1))/r.length;
+r.forEach((p,i)=>{const x=.6+i*(w+.3);sl.addShape('roundRect',{x,y:1.55,w,h:5.1,fill:{color:i===0?NV:BG},line:{color:i===0?NV:LN,width:.75},rectRadius:.1});
+T(sl,S(p.period),{x:x+.3,y:1.8,w:w-.6,h:.5,fontSize:18,bold:true,color:i===0?'FFFFFF':NV});
+sl.addText(A(p.actions).map(a=>({text:S(a),options:{bullet:true,breakLine:true}})),{x:x+.3,y:2.45,w:w-.6,h:4.0,fontFace:F,fontSize:15,color:i===0?'FFFFFF':INK,valign:'top',margin:0,paraSpaceAfter:8,fit:'shrink'});});}
+// proposal
+if(d.proposal){const sl=page('ご提案の方向性');
+T(sl,S(d.proposal.direction),{x:.6,y:1.5,w:12.13,h:1.2,fontSize:18,bold:true,fit:'shrink'});
+const sv=A(d.proposal.services);if(sv.length)sl.addText(sv.map(a=>({text:S(a),options:{bullet:true,breakLine:true}})),{x:.8,y:2.8,w:11.9,h:2.3,fontFace:F,fontSize:15,color:INK,valign:'top',margin:0,paraSpaceAfter:6,fit:'shrink'});
+sl.addShape('roundRect',{x:.6,y:5.25,w:12.13,h:1.5,fill:{color:'FDE7EF'},rectRadius:.12});
+T(sl,S(d.proposal.goal),{x:.9,y:5.3,w:11.53,h:1.4,fontSize:22,bold:true,color:MG,align:'center',valign:'middle',fit:'shrink'});}
+return pptx;
+}
+//DECK-END
+
+const loadP=()=>window.PptxGenJS?Promise.resolve(window.PptxGenJS):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';s.onload=()=>window.PptxGenJS?ok(window.PptxGenJS):ng({code:'load'});s.onerror=()=>ng({code:'load'});document.head.append(s)});
+async function savePptx(){
+const b=$('#pptx');b.disabled=true;b.textContent='スライドを作っています…';
+let msg='保存しました';
+try{
+const dl=await window.claude?.use?.('downloads');if(!dl)throw{code:'unavailable'};
+const P=await loadP();
+const blob=await buildDeck(P,cur,MODES[cur.mode]||MODES.shukyaku).write({outputType:'blob'});
+await dl.save({filename:`${String(cur.name||'診断').replace(/[\\/:*?"<>|]/g,'').slice(0,60)}_Instagram診断.pptx`,data:blob});
+}catch(e){msg={declined:'保存をやめました',unavailable:'この画面では保存できません',host_unavailable:'パソコンのブラウザで開いて保存してください',load:'スライド機能を読み込めませんでした',rate_limited:'少し待ってからもう一度押してください'}[e?.code]||'保存できませんでした'}
+b.textContent=msg;setTimeout(()=>{b.textContent='スライドで保存（PPTX）';b.disabled=false},2500);
 }
 
 function toText(d){
