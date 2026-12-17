@@ -98,7 +98,7 @@ td:nth-child(2){min-width:5.5em}
 .phone pre{margin:0;white-space:pre-wrap;font:inherit;font-size:15px}
 .pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:600px){.pins{grid-template-columns:minmax(0,1fr)}}
-.pin{background:#f2c230;color:#1d1600;border-radius:12px;padding:14px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:flex-end}
+.pin{background:#f2c230;color:#1d1600;border-radius:12px;padding:14px;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end}
 @media(max-width:600px){.pin{aspect-ratio:auto}}
 .pin b{font:800 22px/1.1 "Red Hat Display",sans-serif}
 .pin span{font-weight:700;font-size:14px;margin-top:4px}
@@ -122,6 +122,29 @@ td:nth-child(2){min-width:5.5em}
 .box p{margin:4px 0 0;font-size:14.5px}
 .box .k{font-size:13px;color:var(--sub);font-weight:700}
 .box a{color:var(--acc);font-weight:700;word-break:break-all}
+.k{font-size:13px;color:var(--sub);font-weight:700;display:block}
+.qw{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:99px;background:var(--acc);color:#fff;font-size:13px;font-weight:800;margin-right:8px;flex:none}
+.eff{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--track);color:var(--ink)}
+.pcards,.reels{display:grid;gap:14px}
+.pcard,.reel{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:16px;background:var(--soft)}
+.pcard .ph,.reel .rh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--sub)}
+.pcard h4{font-size:18px;margin:8px 0 6px;line-height:1.4}
+.pcard p,.reel p{margin:8px 0 0;font-size:15px}
+.pcard ol,.reel ol{margin:4px 0 0;padding-left:1.4em}
+.pcard .do{margin-top:10px;background:var(--panel);border-radius:10px;padding:10px 12px}
+.reel{border-left-color:#f2c230}
+.reel .rh b{font-size:17px;color:var(--ink)}
+.hook{font:800 clamp(18px,2.2vw,22px)/1.4 "Red Hat Display","Noto Sans JP",sans-serif;color:var(--acc);margin:10px 0 4px!important}
+.r2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px}
+.kv{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.kv div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:150px}
+.kv small{display:block;color:var(--sub);font-size:12.5px;font-weight:700}
+.kv b{font:800 22px/1.2 "Red Hat Display","Noto Sans JP",sans-serif}
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:14px}
+.hl div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.hl b{display:block}
+details.obs pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--soft);border-radius:10px;padding:12px;max-height:420px;overflow:auto}
 ul{margin:6px 0 0;padding-left:1.2em}
 li{margin:3px 0}
 .note{font-size:13.5px;color:var(--sub)}
@@ -253,6 +276,7 @@ applyMode();
 for(const k of ['url','name','genre','area','fol','posts','memo','company'])if(s0.form?.[k])$('#'+k).value=s0.form[k];
 render(s0.last||SAMPLE);
 
+function qt(v){const t=String(v??'').trim();return /^「[\s\S]*」$/.test(t)?t:'「'+t+'」'};
 function totalOf(d){if(d.total)return num(d.total);const M=MODES[d.mode]||MODES.shukyaku;let tw=0,ts=0;for(const s of arr(d.scores)){const w=M.heavy.includes(s.item)?1.5:1;tw+=w;ts+=num(s.score)*w}return Math.round(ts/(tw||1))}
 function render(d){
 cur=d;
@@ -263,19 +287,27 @@ const h=[];
 h.push(`<div class="tools"><div>${d._sample?'<span class="tag">サンプル：ChatGPTの診断内容を当てはめた表示例</span>':`<span class="tag">${esc(M.label)}の診断</span> <span class="note">${esc(d.date||'')}</span>`}</div><div class="r"><button type="button" id="savehist" hidden>履歴に保存</button><button type="button" id="copy">テキストでコピー</button><button type="button" id="pptx" class="main" style="font-size:15px">スライドで保存（PPTX）</button></div></div>`);
 h.push(`<section class="card hero"><div><div class="acct">${esc(d.account)}</div><h2>${esc(d.name)}</h2><div class="big">${total}<small> / 100点</small></div><span class="badge">${esc(badgeOf(total))}</span><p class="prev" id="prev" hidden></p><p>${esc(d.summary)}</p></div>
 <div class="bars">${sc.map(s=>`<div class="bar"><div class="t"><span>${esc(s.item)}${s.confirmed===false?'<span class="guess">推測</span>':''}</span><span>${num(s.score)}点</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,num(s.score)))}%;background:${col(num(s.score))}"></i></div><p>${esc(s.reason)}</p></div>`).join('')}</div></section>`);
-if(arr(d.problems).length)h.push(`<section class="card"><h3>現状の問題点</h3><p class="lead">優先度の高い順。理由まで説明できるように書いています。</p><div class="tbl"><table class="stack"><thead><tr><th>優先度</th><th>項目</th><th>課題</th><th>なぜ問題か</th><th>まずやること</th></tr></thead><tbody>${arr(d.problems).map(p=>`<tr><td class="pri">${esc(p.priority)}</td><td>${esc(p.item)}</td><td><b>${esc(p.issue)}</b></td><td>${esc(p.why)}</td><td>${esc(p.fix)}</td></tr>`).join('')}</tbody></table></div></section>`);
+if(arr(d.quick_wins).length)h.push(`<section class="card"><h3>今日からできるクイックウィン</h3><p class="lead">撮影もお金もいらず、すぐ直せること。</p><div class="qw">${arr(d.quick_wins).map((q,i)=>`<div class="box"><b><span class="n">${i+1}</span>${esc(q.action)}</b><p>${esc(q.how)}</p>${q.time?`<p class="note">目安：${esc(q.time)}</p>`:''}</div>`).join('')}</div></section>`);
+const nb=d.numbers;if(nb&&(nb.read||arr(nb.good).length||arr(nb.bad).length))h.push(`<section class="card"><h3>数字の読み解き</h3><div class="kv">${[['フォロワー',nb.followers],['リール再生の中央値',nb.reel_median],['再生 ÷ フォロワー',nb.reach_ratio]].filter(x=>x[1]).map(([a,b])=>`<div><small>${a}</small><b>${esc(b)}</b></div>`).join('')}</div>${nb.read?`<p style="margin-top:0">${esc(nb.read)}</p>`:''}<div class="grid3">${arr(nb.good).length?`<div class="box"><b>伸びている投稿の共通点</b><ul>${arr(nb.good).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}${arr(nb.bad).length?`<div class="box"><b>伸びていない投稿の共通点</b><ul>${arr(nb.bad).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}</div><p class="note">再生÷フォロワーの目安：1倍以上＝フォロワー外に届いている／0.3〜1倍＝ほぼフォロワー内／0.3倍未満＝届いていない。</p></section>`);
+const PR=arr(d.problems);
+if(PR.length&&PR.some(p=>p.evidence||arr(p.fix_steps).length))h.push(`<section class="card"><h3>現状の問題点</h3><p class="lead">影響の大きい順。見えた事実 → なぜ損しているか → やること、の順で書いています。</p><div class="pcards">${PR.map(p=>`<article class="pcard"><div class="ph"><span class="pri">優先度 ${esc(p.priority)}</span>${p.effort?`<span class="eff">${esc(p.effort)}</span>`:''}<span>${esc(p.item)}</span></div><h4>${esc(p.issue)}</h4>${p.evidence?`<p><span class="k">見えた事実</span>${esc(p.evidence)}</p>`:''}<p><span class="k">なぜ問題か</span>${esc(p.why)}</p>${p.impact?`<p><span class="k">直すと変わること</span>${esc(p.impact)}</p>`:''}<div class="do"><span class="k">やること</span>${arr(p.fix_steps).length?`<ol>${arr(p.fix_steps).map(a=>`<li>${esc(a)}</li>`).join('')}</ol>`:`<p style="margin:0">${esc(p.fix)}</p>`}</div></article>`).join('')}</div></section>`);
+else if(PR.length)h.push(`<section class="card"><h3>現状の問題点</h3><p class="lead">優先度の高い順。理由まで説明できるように書いています。</p><div class="tbl"><table class="stack"><thead><tr><th>優先度</th><th>項目</th><th>課題</th><th>なぜ問題か</th><th>まずやること</th></tr></thead><tbody>${PR.map(p=>`<tr><td class="pri">${esc(p.priority)}</td><td>${esc(p.item)}</td><td><b>${esc(p.issue)}</b></td><td>${esc(p.why)}</td><td>${esc(p.fix)}</td></tr>`).join('')}</tbody></table></div></section>`);
 if(d.position)h.push(`<section class="card"><h3>目指すべきポジション</h3><div class="pos"><div><b>いま</b>${esc(d.position.now)}</div><span class="arw" aria-hidden="true">→</span><div class="to"><b>目指す姿</b>${esc(d.position.target)}</div></div><p class="catch">${esc(d.position.catch)}</p></section>`);
-if(d.profile)h.push(`<section class="card"><h3>プロフィール改善案</h3><div class="prof"><div class="phone"><div class="nm">${esc(d.profile.name)}</div><pre>${esc(d.profile.bio)}</pre></div><div><p style="margin-top:0">${esc(d.profile.note)}</p></div></div></section>`);
-if(arr(d.pins).length||arr(d.highlights).length)h.push(`<section class="card"><h3>固定投稿・ハイライト</h3><div class="pins">${arr(d.pins).map(p=>`<div class="pin"><b>${esc(p.label)}</b><span>${esc(p.title)}</span><p>${esc(p.content)}</p></div>`).join('')}</div>${arr(d.highlights).length?`<div class="chips">${arr(d.highlights).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</section>`);
-if(arr(d.funnel).length)h.push(`<section class="card"><h3>集客の導線設計</h3><div class="funnel">${arr(d.funnel).map((f,i,a)=>`<div class="${i==a.length-1?'goal':''}"><small>${esc(f.stage)}｜${esc(f.place)}</small><b>「${esc(f.voice)}」</b><small>${esc(f.content)}</small></div>${i<a.length-1?'<div class="ar" aria-hidden="true">↓</div>':''}`).join('')}</div></section>`);
+if(d.profile)h.push(`<section class="card"><h3>プロフィール改善案</h3><div class="prof"><div class="phone"><div class="nm">${esc(d.profile.name)}</div><pre>${esc(d.profile.bio)}</pre></div><div><p style="margin-top:0">${esc(d.profile.note)}</p></div></div>${arr(d.profile.changes).length?`<div class="tbl" style="margin-top:14px"><table class="stack"><thead><tr><th>場所</th><th>いま</th><th>改善案</th><th>理由</th></tr></thead><tbody>${arr(d.profile.changes).map(c=>`<tr><td><b>${esc(c.part)}</b></td><td>${esc(c.before)}</td><td><b>${esc(c.after)}</b></td><td>${esc(c.why)}</td></tr>`).join('')}</tbody></table></div>`:''}</section>`);
+const HL=arr(d.highlights).map(x=>typeof x==='string'?{name:x}:x||{});
+if(arr(d.pins).length||HL.length)h.push(`<section class="card"><h3>固定投稿・ハイライト</h3><div class="pins">${arr(d.pins).map(p=>`<div class="pin"><b>${esc(p.label)}</b><span>${esc(p.title)}</span>${p.cover?`<p><strong>表紙：</strong>${esc(p.cover)}</p>`:''}${arr(p.slides).length?`<p>${arr(p.slides).map(esc).join('<br>')}</p>`:''}<p>${esc(p.content)}</p></div>`).join('')}</div>${HL.some(x=>x.content)?`<div class="hl">${HL.map(x=>`<div><b>${esc(x.name)}</b>${esc(x.content||'')}</div>`).join('')}</div>`:HL.length?`<div class="chips">${HL.map(x=>`<span>${esc(x.name)}</span>`).join('')}</div>`:''}</section>`);
+if(arr(d.funnel).length)h.push(`<section class="card"><h3>集客の導線設計</h3><div class="funnel">${arr(d.funnel).map((f,i,a)=>`<div class="${i==a.length-1?'goal':''}"><small>${esc(f.stage)}｜${esc(f.place)}</small><b>${esc(qt(f.voice))}</b><small>${esc(f.content)}</small></div>${i<a.length-1?'<div class="ar" aria-hidden="true">↓</div>':''}`).join('')}</div></section>`);
 if(arr(d.themes).length)h.push(`<section class="card"><h3>発信テーマ</h3><p class="lead">${esc(M.themesLead)}</p><div class="tbl"><table class="stack"><thead><tr><th>カテゴリー</th><th>テーマ例</th><th>狙い</th></tr></thead><tbody>${arr(d.themes).map(t=>`<tr><td><b>${esc(t.cat)}</b></td><td>${esc(t.theme)}</td><td>${esc(t.why)}</td></tr>`).join('')}</tbody></table></div></section>`);
+if(arr(d.reels).length)h.push(`<section class="card"><h3>リール企画台本</h3><p class="lead">そのまま撮れる粒度で。勝負は冒頭3秒。</p><div class="reels">${arr(d.reels).map((r,i)=>`<article class="reel"><div class="rh"><span class="n">${i+1}</span><b>${esc(r.title)}</b>${r.format?`<span class="eff">${esc(r.format)}</span>`:''}</div><p class="hook">${esc(qt(r.hook))}</p>${arr(r.structure).length?`<ol>${arr(r.structure).map(a=>`<li>${esc(a)}</li>`).join('')}</ol>`:''}<div class="r2">${[['撮り方',r.shooting],['キャプションの締め',r.caption_cta],['伸びる理由',r.why],['見る数字',r.kpi]].filter(x=>x[1]).map(([a,b])=>`<p><span class="k">${a}</span>${esc(b)}</p>`).join('')}</div></article>`).join('')}</div></section>`);
 if(arr(d.ratio).length)h.push(`<section class="card"><h3>投稿割合の提案</h3><div class="ratio">${arr(d.ratio).map(r=>`<div><div class="t"><span>${esc(r.label)}</span><span>${num(r.pct)}%</span></div><div class="tr"><i style="width:${Math.min(100,num(r.pct))}%"></i></div></div>`).join('')}</div><p class="note">初期運用の仮説としての割合。</p></section>`);
 if(arr(d.depth).length)h.push(`<section class="card"><h3>深度別コンテンツ</h3><div class="tbl"><table class="stack"><thead><tr><th>顧客深度</th><th>顧客心理</th><th>発信内容</th></tr></thead><tbody>${arr(d.depth).map(x=>`<tr><td><b>${esc(x.level)}</b></td><td>${esc(x.mind)}</td><td>${esc(x.content)}</td></tr>`).join('')}</tbody></table></div></section>`);
 if(arr(d.cross).length)h.push(`<section class="card"><h3>掛け合わせで伸びそうな切り口</h3><div class="grid3">${arr(d.cross).map(c=>`<div class="box"><b>${esc(c.angle)}</b><p><span class="k">企画例</span><br>${esc(c.example)}</p><p><span class="k">伸びる理由</span><br>${esc(c.why)}</p></div>`).join('')}</div></section>`);
 if(arr(d.benchmarks).length||arr(d.examples).length)h.push(`<section class="card"><h3>参考にすべきアカウント</h3><div class="grid3">${arr(d.benchmarks).map(b=>`<div class="box"><b>${esc(b.type)}</b><p><span class="k">盗むポイント</span><br>${esc(b.learn)}</p><p><span class="k">探し方</span><br>${esc(b.search)}</p></div>`).join('')}${arr(d.examples).map(e=>{const u=String(e.url||'');return `<div class="box"><b>${esc(e.name)}</b><p>${esc(e.why)}</p>${/^https:\/\//.test(u)?`<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`:''}<p class="note">Web検索で見つけたもの。提案に使う前に実在と最新の状態を確認してください。</p></div>`}).join('')}</div></section>`);
+if(arr(d.kpi).length)h.push(`<section class="card"><h3>KPI設計</h3><p class="lead">数字はすべて目安。最初の1か月で実測して見直します。</p><div class="tbl"><table class="stack"><thead><tr><th>指標</th><th>いま</th><th>3か月後の目安</th><th>確認する場所</th></tr></thead><tbody>${arr(d.kpi).map(x=>`<tr><td><b>${esc(x.metric)}</b></td><td>${esc(x.now)}</td><td><b>${esc(x.target)}</b></td><td>${esc(x.how)}</td></tr>`).join('')}</tbody></table></div></section>`);
 if(arr(d.roadmap).length)h.push(`<section class="card"><h3>改善ロードマップ</h3><div class="grid3">${arr(d.roadmap).map(r=>`<div class="box"><b>${esc(r.period)}</b><ul>${arr(r.actions).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`).join('')}</div></section>`);
+if(arr(d.dont).length)h.push(`<section class="card"><h3>やめること</h3><div class="grid3">${arr(d.dont).map(x=>`<div class="box"><b>✕ ${esc(x.what)}</b><p>${esc(x.why)}</p></div>`).join('')}</div></section>`);
 if(d.proposal)h.push(`<section class="card"><h3>${esc(d.company||'ATTRIA.')}としての提案の方向性</h3><p style="margin-top:0">${esc(d.proposal.direction)}</p><ul>${arr(d.proposal.services).map(a=>`<li>${esc(a)}</li>`).join('')}</ul><p class="catch">${esc(d.proposal.goal)}</p></section>`);
-if(arr(d.unknowns).length||arr(d.sources).length)h.push(`<section class="card"><h3>未確認のこと・情報源</h3>${arr(d.unknowns).length?`<p style="margin-top:0">スクショから確認できなかったので、追加で見たいもの：</p><ul>${arr(d.unknowns).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}${arr(d.sources).length?`<p>参照したWebページ：</p><ul>${arr(d.sources).filter(s=>/^https?:\/\//.test(s.url||'')).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('')}</ul>`:''}</section>`);
+if(arr(d.unknowns).length||arr(d.sources).length||d.observed)h.push(`<section class="card"><h3>未確認のこと・情報源</h3>${d.observed?`<details class="obs"><summary>スクショから読み取った事実（観察メモ）</summary><pre>${esc(d.observed)}</pre></details>`:''}${arr(d.unknowns).length?`<p style="margin-top:0">スクショから確認できなかったので、追加で見たいもの：</p><ul>${arr(d.unknowns).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}${arr(d.sources).length?`<p>参照したWebページ：</p><ul>${arr(d.sources).filter(s=>/^https?:\/\//.test(s.url||'')).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('')}</ul>`:''}</section>`);
 $('#out').innerHTML=h.join('');
 $('#copy').onclick=copyText;$('#pptx').onclick=savePptx;$('#savehist').onclick=async()=>{const b=$('#savehist');b.disabled=true;b.textContent='保存しています…';try{await saveHist(cur);setSt('履歴に保存しました')}catch(e){setSt(e?.code==='quota_exceeded'?'履歴がいっぱいです。古い履歴を削除してください':'履歴に保存できませんでした',true)}b.textContent='履歴に保存';b.disabled=false;updateSaveBtn()};updateSaveBtn();drawPrev();drawHist();
 }
@@ -290,6 +322,8 @@ const total=d.total?N(d.total):Math.round(ts/(tw||1));
 const badge=total>=85?'強い土台あり':total>=65?'伸びしろあり':total>=45?'改善で大きく伸びる':'立て直しが必要';
 const company=S(d.company||'ATTRIA.');
 const col=s=>s>=80?'1A9E75':s>=60?'E3A008':MG;
+const Q=v=>{const t=S(v).trim();return /^「[\s\S]*」$/.test(t)?t:'「'+t+'」'};
+const bl=(sl,items,o)=>{const a=A(items).map(S).filter(Boolean);if(a.length)sl.addText(a.map(t=>({text:t,options:{bullet:true,breakLine:true}})),{fontFace:F,color:INK,valign:'top',margin:0,paraSpaceAfter:4,fit:'shrink',...o})};
 const T=(sl,text,o)=>sl.addText(text,{fontFace:F,color:INK,valign:'top',margin:0,...o});
 let pg=1;
 const page=(title,lead)=>{const sl=pptx.addSlide();sl.background={color:'FFFFFF'};pg++;
@@ -333,7 +367,32 @@ const table=(title,lead,head,rows,colW,per=5)=>{if(!rows.length)return;
 for(let i=0;i<rows.length;i+=per){const sl=page(title+(rows.length>per?`（${i/per+1}）`:''),lead);
 const hd=head.map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:NV},fontSize:11}}));
 sl.addTable([hd,...rows.slice(i,i+per).map(r=>r.map((c,j)=>({text:S(c),options:{fontSize:12,color:j===0&&head[0]==='優先度'?MG:INK,bold:j<=1}})))],{x:.6,y:1.55,w:12.13,colW,fontFace:F,border:{type:'solid',color:LN,pt:.75},valign:'middle',margin:.08,rowH:.5});}};
-table('現状の問題点','影響の大きい順に並べています。',['優先度','項目','課題','なぜ問題か','まずやること'],A(d.problems).map(p=>[p.priority,p.item,p.issue,p.why,p.fix]),[.9,1.7,2.8,3.6,3.13]);
+// numbers
+const nb=d.numbers;if(nb&&(nb.read||A(nb.good).length||A(nb.bad).length)){const sl=page('数字の読み解き','リールは主にフォロワー外に届く。再生÷フォロワーで「外に届いているか」を見ます。');
+const kv=[['フォロワー',nb.followers],['リール再生の中央値',nb.reel_median],['再生 ÷ フォロワー',nb.reach_ratio]].filter(x=>x[1]);
+kv.forEach(([k,v],i)=>{const x=.6+i*4.13;sl.addShape('roundRect',{x,y:1.55,w:3.9,h:1.25,fill:{color:i===2?NV:BG},line:{color:i===2?NV:LN,width:.75},rectRadius:.1});T(sl,k,{x:x+.25,y:1.7,w:3.4,h:.3,fontSize:11,bold:true,color:i===2?'C6D0EA':SUB});T(sl,S(v),{x:x+.25,y:2.0,w:3.4,h:.7,fontSize:24,bold:true,color:i===2?'FFFFFF':INK,fit:'shrink'})});
+T(sl,S(nb.read),{x:.6,y:3.0,w:12.13,h:1.0,fontSize:16,bold:true,fit:'shrink'});
+[['伸びている投稿の共通点',nb.good,'1A9E75'],['伸びていない投稿の共通点',nb.bad,MG]].forEach(([t,a,c],i)=>{const x=.6+i*6.2;T(sl,t,{x,y:4.15,w:5.9,h:.35,fontSize:13,bold:true,color:c});bl(sl,a,{x,y:4.55,w:5.9,h:2.0,fontSize:13})});
+T(sl,'目安：1倍以上＝フォロワー外に届いている／0.3〜1倍＝ほぼフォロワー内／0.3倍未満＝届いていない',{x:.6,y:6.6,w:12.13,h:.3,fontSize:10,color:SUB});}
+// quick wins
+const qw=A(d.quick_wins).slice(0,6);if(qw.length){const sl=page('今日からできるクイックウィン','撮影もお金もいらず、すぐ直せることから着手します。');
+const rows=Math.ceil(qw.length/2),h=Math.min(1.7,(5.25-(rows-1)*.15)/rows);
+qw.forEach((q,i)=>{const x=.6+(i%2)*6.18,y=1.55+Math.floor(i/2)*(h+.15);sl.addShape('roundRect',{x,y,w:5.95,h,fill:{color:BG},line:{color:LN,width:.75},rectRadius:.1});
+sl.addShape('ellipse',{x:x+.2,y:y+.2,w:.42,h:.42,fill:{color:MG}});T(sl,String(i+1),{x:x+.2,y:y+.2,w:.42,h:.42,fontSize:13,bold:true,color:'FFFFFF',align:'center',valign:'middle'});
+T(sl,S(q.action)+(q.time?'（'+S(q.time)+'）':''),{x:x+.8,y:y+.18,w:4.95,h:.5,fontSize:14,bold:true,color:NV,fit:'shrink'});
+T(sl,S(q.how),{x:x+.8,y:y+.7,w:4.95,h:h-.85,fontSize:11.5,color:INK,fit:'shrink'})});}
+// problems
+const PR=A(d.problems);
+if(PR.some(p=>p.evidence||A(p.fix_steps).length)){for(let i=0;i<PR.length;i+=2){const sl=page('現状の問題点'+(PR.length>2?`（${i/2+1}）`:''),'影響の大きい順。見えた事実 → なぜ損しているか → やること。');
+PR.slice(i,i+2).forEach((p,j)=>{const x=.6+j*6.18,w=5.95,y=1.55;sl.addShape('roundRect',{x,y,w,h:5.25,fill:{color:'FFFFFF'},line:{color:LN,width:.75},rectRadius:.1});sl.addShape('rect',{x,y:y+.1,w:.08,h:5.05,fill:{color:MG}});
+T(sl,'優先度 '+S(p.priority)+(p.effort?'｜'+S(p.effort):'')+'｜'+S(p.item),{x:x+.3,y:y+.2,w:w-.5,h:.3,fontSize:11,bold:true,color:MG});
+T(sl,S(p.issue),{x:x+.3,y:y+.5,w:w-.5,h:.7,fontSize:17,bold:true,color:NV,fit:'shrink'});
+const r=[];const add=(k,v)=>{if(v){r.push({text:k+'\n',options:{bold:true,color:SUB,fontSize:11}});r.push({text:S(v)+'\n\n',options:{fontSize:12}})}};
+add('見えた事実',p.evidence);add('なぜ問題か',p.why);add('直すと変わること',p.impact);
+sl.addText(r.length?r:[{text:''}],{x:x+.3,y:y+1.2,w:w-.5,h:2.35,fontFace:F,color:INK,valign:'top',margin:0,fit:'shrink'});
+sl.addShape('roundRect',{x:x+.25,y:y+3.6,w:w-.45,h:1.55,fill:{color:BG},rectRadius:.08});T(sl,'やること',{x:x+.45,y:y+3.68,w:w-.8,h:.3,fontSize:10.5,bold:true,color:SUB});
+const fs=A(p.fix_steps).length?A(p.fix_steps):[p.fix];sl.addText(fs.map(S).map(t=>({text:t,options:{bullet:{type:'number'},breakLine:true}})),{x:x+.45,y:y+3.98,w:w-.8,h:1.1,fontFace:F,fontSize:11.5,color:INK,valign:'top',margin:0,fit:'shrink'})});}}
+else table('現状の問題点','影響の大きい順に並べています。',['優先度','項目','課題','なぜ問題か','まずやること'],PR.map(p=>[p.priority,p.item,p.issue,p.why,p.fix]),[.9,1.7,2.8,3.6,3.13]);
 // position
 if(d.position){const sl=page('目指すべきポジション');
 const box=(x,lab,txt,fill)=>{sl.addShape('roundRect',{x,y:1.6,w:5.4,h:2.4,fill:{color:fill},rectRadius:.12});T(sl,lab,{x:x+.35,y:1.85,w:4.7,h:.4,fontSize:13,bold:true,color:SUB});T(sl,S(txt),{x:x+.35,y:2.3,w:4.7,h:1.5,fontSize:20,bold:true,fit:'shrink'})};
@@ -349,13 +408,15 @@ T(sl,'プロフィール文',{x:.95,y:3.0,w:5.5,h:.3,fontSize:11,bold:true,color
 T(sl,S(d.profile.bio),{x:.95,y:3.3,w:5.5,h:3.2,fontSize:14,lineSpacingMultiple:1.25,fit:'shrink'});
 T(sl,'ポイント',{x:7.3,y:1.6,w:5.4,h:.4,fontSize:14,bold:true,color:NV});
 T(sl,S(d.profile.note),{x:7.3,y:2.05,w:5.4,h:4.5,fontSize:16,lineSpacingMultiple:1.4,fit:'shrink'});}
+if(d.profile&&A(d.profile.changes).length)table('プロフィールの変更点','いまの文言と改善案を並べています。',['場所','いま','改善案','理由'],A(d.profile.changes).map(c=>[c.part,c.before,c.after,c.why]),[1.6,3.2,3.8,3.53],5);
 // pins
 if(A(d.pins).length){const sl=page('固定投稿・ハイライトの改善案','初めてプロフィールに来た人に必要な情報を、固定投稿3枠で届けます。');
 A(d.pins).slice(0,3).forEach((p,i)=>{const x=.6+i*4.15;sl.addShape('roundRect',{x,y:1.55,w:3.85,h:3.9,fill:{color:YL},rectRadius:.12});
-T(sl,S(p.label),{x:x+.3,y:3.15,w:3.3,h:.6,fontSize:24,bold:true,color:'1D1600'});
-T(sl,S(p.title),{x:x+.3,y:3.75,w:3.3,h:.45,fontSize:15,bold:true,color:'1D1600'});
-T(sl,S(p.content),{x:x+.3,y:4.25,w:3.3,h:1.0,fontSize:11.5,color:'3A3000',fit:'shrink'});});
-const hl=A(d.highlights);if(hl.length){T(sl,'ハイライト',{x:.6,y:5.75,w:2,h:.4,fontSize:13,bold:true,color:NV});
+T(sl,S(p.label),{x:x+.3,y:1.75,w:3.3,h:.55,fontSize:22,bold:true,color:'1D1600',fit:'shrink'});
+T(sl,S(p.title),{x:x+.3,y:2.3,w:3.3,h:.45,fontSize:14,bold:true,color:'1D1600',fit:'shrink'});
+const body=[p.cover?'表紙：'+S(p.cover):'',...A(p.slides).map(S),S(p.content)].filter(Boolean).join('\n');
+T(sl,body,{x:x+.3,y:2.85,w:3.3,h:2.45,fontSize:11,color:'3A3000',fit:'shrink',paraSpaceAfter:3});});
+const hl=A(d.highlights).map(x=>typeof x==='string'?x:S(x&&x.name)).filter(Boolean);if(hl.length){T(sl,'ハイライト',{x:.6,y:5.75,w:2,h:.4,fontSize:13,bold:true,color:NV});
 let x=2.0;hl.slice(0,7).forEach(h=>{const w=Math.min(2.6,.5+S(h).length*.2);sl.addShape('roundRect',{x,y:5.72,w,h:.46,fill:{color:BG},line:{color:LN,width:.75},rectRadius:.23});T(sl,S(h),{x,y:5.72,w,h:.46,fontSize:12,bold:true,align:'center',valign:'middle'});x+=w+.15});}}
 // funnel
 if(A(d.funnel).length){const sl=page(M.label==='採用'?'応募までの導線設計':'来店までの導線設計');const f=A(d.funnel).slice(0,4),w=2.75,g=.38;
@@ -368,6 +429,17 @@ T(sl,S(s.content),{x:x+.25,y:4.7,w:w-.5,h:1.2,fontSize:11,color:last?'3A3000':SU
 if(!last)sl.addShape('rightArrow',{x:x+w+.06,y:3.7,w:.26,h:.4,fill:{color:MG}});});}
 // themes
 table('発信テーマ',M.themesLead,['カテゴリー','テーマ例','狙い'],A(d.themes).map(t=>[t.cat,t.theme,t.why]),[2.4,4.8,4.93],8);
+// reels
+A(d.reels).forEach((r,i,a)=>{const sl=page(`リール企画台本（${i+1}/${a.length}）`);
+T(sl,S(r.title),{x:.6,y:1.15,w:9.5,h:.5,fontSize:20,bold:true,color:INK,fit:'shrink'});
+if(r.format){sl.addShape('roundRect',{x:10.4,y:1.18,w:2.33,h:.42,fill:{color:YL},rectRadius:.21});T(sl,S(r.format),{x:10.4,y:1.18,w:2.33,h:.42,fontSize:12,bold:true,color:'1D1600',align:'center',valign:'middle',fit:'shrink'})}
+sl.addShape('roundRect',{x:.6,y:1.8,w:12.13,h:1.05,fill:{color:'FDE7EF'},rectRadius:.1});
+T(sl,'冒頭3秒',{x:.85,y:1.9,w:2,h:.3,fontSize:10.5,bold:true,color:MG});T(sl,Q(r.hook),{x:.85,y:2.15,w:11.6,h:.6,fontSize:20,bold:true,color:MG,fit:'shrink'});
+T(sl,'構成',{x:.6,y:3.05,w:6,h:.3,fontSize:12,bold:true,color:NV});
+sl.addText(A(r.structure).map(S).map(t=>({text:t,options:{bullet:true,breakLine:true}})).concat(A(r.structure).length?[]:[{text:''}]),{x:.6,y:3.4,w:6.6,h:3.4,fontFace:F,fontSize:13,color:INK,valign:'top',margin:0,paraSpaceAfter:6,fit:'shrink'});
+const rr=[];[['撮り方',r.shooting],['キャプションの締め',r.caption_cta],['伸びる理由',r.why],['見る数字',r.kpi]].forEach(([k,v])=>{if(v){rr.push({text:k+'\n',options:{bold:true,color:SUB,fontSize:11}});rr.push({text:S(v)+'\n\n',options:{fontSize:13}})}});
+sl.addShape('roundRect',{x:7.5,y:3.05,w:5.23,h:3.75,fill:{color:BG},rectRadius:.1});
+sl.addText(rr.length?rr:[{text:''}],{x:7.75,y:3.2,w:4.75,h:3.5,fontFace:F,color:INK,valign:'top',margin:0,fit:'shrink'});});
 // ratio + depth
 if(A(d.ratio).length||A(d.depth).length){const sl=page('投稿割合と深度別コンテンツ');
 T(sl,'投稿割合の提案',{x:.6,y:1.5,w:5.4,h:.4,fontSize:15,bold:true,color:NV});
@@ -386,10 +458,16 @@ sl.addText([{text:c[1]+'\n',options:{bold:true,color:SUB,fontSize:11.5}},{text:c
 cards('掛け合わせで伸びそうな切り口','同業で伸びている型と、別ジャンルから持ち込める型を組み合わせています。',A(d.cross).map(c=>[S(c.angle),'企画例',S(c.example),'伸びる理由',S(c.why)]));
 cards('参考にすべきアカウント','この特徴を持つアカウントから、型を取り入れます。',A(d.benchmarks).map(b=>[S(b.type),'取り入れるポイント',S(b.learn),'探し方',S(b.search)]));
 // roadmap
-if(A(d.roadmap).length){const sl=page('改善ロードマップ');const r=A(d.roadmap).slice(0,3),w=(12.13-.3*(r.length-1))/r.length;
-r.forEach((p,i)=>{const x=.6+i*(w+.3);sl.addShape('roundRect',{x,y:1.55,w,h:5.1,fill:{color:i===0?NV:BG},line:{color:i===0?NV:LN,width:.75},rectRadius:.1});
+table('KPI設計','数字はすべて目安。最初の1か月で実測して見直します。',['指標','いま','3か月後の目安','確認する場所'],A(d.kpi).map(x=>[x.metric,x.now,x.target,x.how]),[2.8,2.6,2.9,3.83],6);
+if(A(d.roadmap).length){const sl=page('改善ロードマップ');const r=A(d.roadmap).slice(0,4),w=(12.13-.25*(r.length-1))/r.length;
+r.forEach((p,i)=>{const x=.6+i*(w+.25);sl.addShape('roundRect',{x,y:1.55,w,h:5.1,fill:{color:i===0?NV:BG},line:{color:i===0?NV:LN,width:.75},rectRadius:.1});
 T(sl,S(p.period),{x:x+.3,y:1.8,w:w-.6,h:.5,fontSize:18,bold:true,color:i===0?'FFFFFF':NV});
-sl.addText(A(p.actions).map(a=>({text:S(a),options:{bullet:true,breakLine:true}})),{x:x+.3,y:2.45,w:w-.6,h:4.0,fontFace:F,fontSize:15,color:i===0?'FFFFFF':INK,valign:'top',margin:0,paraSpaceAfter:8,fit:'shrink'});});}
+sl.addText(A(p.actions).map(a=>({text:S(a),options:{bullet:true,breakLine:true}})),{x:x+.3,y:2.45,w:w-.6,h:4.0,fontFace:F,fontSize:r.length>3?12.5:15,color:i===0?'FFFFFF':INK,valign:'top',margin:0,paraSpaceAfter:8,fit:'shrink'});});}
+// dont
+if(A(d.dont).length){const sl=page('やめること','頑張っているのに伸びない原因になっていることを止めます。');const a=A(d.dont).slice(0,4),h=(5.25-.15*(a.length-1))/a.length;
+a.forEach((x,i)=>{const y=1.55+i*(h+.15);sl.addShape('roundRect',{x:.6,y,w:12.13,h,fill:{color:BG},line:{color:LN,width:.75},rectRadius:.1});
+T(sl,'✕',{x:.85,y,w:.5,h,fontSize:24,bold:true,color:MG,valign:'middle'});T(sl,S(x.what),{x:1.45,y:y+.12,w:4.2,h:h-.24,fontSize:15,bold:true,color:NV,valign:'middle',fit:'shrink'});
+T(sl,S(x.why),{x:5.8,y:y+.12,w:6.7,h:h-.24,fontSize:12.5,valign:'middle',fit:'shrink'})});}
 // proposal
 if(d.proposal){const sl=page('ご提案の方向性');
 T(sl,S(d.proposal.direction),{x:.6,y:1.5,w:12.13,h:1.2,fontSize:18,bold:true,fit:'shrink'});
@@ -462,17 +540,22 @@ function toText(d){
 const L=[];const p=x=>L.push(x);
 p(`【${d.name}】SNS初期診断（${(MODES[d.mode]||MODES.shukyaku).label}）`);p(d.account||'');p('');p(d.summary||'');p('');
 p('■ 項目別評価');for(const s of arr(d.scores))p(`・${s.item}：${s.score}点${s.confirmed===false?'（推測）':''}　${s.reason}`);
-p('');p('■ 現状の問題点');for(const x of arr(d.problems))p(`［${x.priority}］${x.item}：${x.issue}\n　なぜ：${x.why}\n　まず：${x.fix}`);
+if(arr(d.quick_wins).length){p('');p('■ 今日からできるクイックウィン');arr(d.quick_wins).forEach((x,i)=>p(`${i+1}. ${x.action}：${x.how}${x.time?`（${x.time}）`:''}`))}
+const nb=d.numbers;if(nb&&nb.read){p('');p('■ 数字の読み解き');p(`フォロワー：${nb.followers||'-'}／リール再生の中央値：${nb.reel_median||'-'}／再生÷フォロワー：${nb.reach_ratio||'-'}`);p(nb.read);if(arr(nb.good).length)p('伸びている投稿：'+arr(nb.good).join('、'));if(arr(nb.bad).length)p('伸びていない投稿：'+arr(nb.bad).join('、'))}
+p('');p('■ 現状の問題点');for(const x of arr(d.problems)){p(`［${x.priority}${x.effort?'・'+x.effort:''}］${x.item}：${x.issue}`);if(x.evidence)p(`　見えた事実：${x.evidence}`);p(`　なぜ：${x.why}`);if(x.impact)p(`　直すと：${x.impact}`);if(arr(x.fix_steps).length)arr(x.fix_steps).forEach((a,i)=>p(`　${i+1}) ${a}`));else p(`　まず：${x.fix}`)}
 if(d.position){p('');p('■ 目指すべきポジション');p(`いま：${d.position.now}\n目指す姿：${d.position.target}\n${d.position.catch}`)}
-if(d.profile){p('');p('■ プロフィール改善案');p(`名前欄：${d.profile.name}`);p(d.profile.bio);p(d.profile.note)}
-if(arr(d.pins).length){p('');p('■ 固定投稿');for(const x of arr(d.pins))p(`・${x.label}｜${x.title}：${x.content}`)}
-if(arr(d.highlights).length)p('ハイライト：'+arr(d.highlights).join(' / '));
+if(d.profile){p('');p('■ プロフィール改善案');p(`名前欄：${d.profile.name}`);p(d.profile.bio);p(d.profile.note);for(const c of arr(d.profile.changes))p(`・${c.part}：${c.before||'（なし）'} → ${c.after}（${c.why}）`)}
+if(arr(d.pins).length){p('');p('■ 固定投稿');for(const x of arr(d.pins)){p(`・${x.label}｜${x.title}：${x.content}`);if(x.cover)p(`　表紙：${x.cover}`);for(const a of arr(x.slides))p(`　${a}`)}}
+if(arr(d.highlights).length)p('ハイライト：'+arr(d.highlights).map(x=>typeof x==='string'?x:`${x.name}${x.content?`（${x.content}）`:''}`).join(' / '));
 if(arr(d.funnel).length){p('');p('■ 導線設計');p(arr(d.funnel).map(f=>`${f.stage}（${f.place}）「${f.voice}」${f.content?' '+f.content:''}`).join('\n↓\n'))}
 if(arr(d.themes).length){p('');p('■ 発信テーマ');for(const x of arr(d.themes))p(`・${x.cat}：${x.theme}（${x.why}）`)}
+if(arr(d.reels).length){p('');p('■ リール企画台本');arr(d.reels).forEach((r,i)=>{p(`${i+1}. ${r.title}${r.format?`［${r.format}］`:''}`);p(`　冒頭：${qt(r.hook)}`);for(const a of arr(r.structure))p(`　- ${a}`);if(r.shooting)p(`　撮り方：${r.shooting}`);if(r.caption_cta)p(`　締め：${r.caption_cta}`);if(r.why)p(`　理由：${r.why}`);if(r.kpi)p(`　見る数字：${r.kpi}`)})}
 if(arr(d.ratio).length){p('');p('■ 投稿割合');for(const x of arr(d.ratio))p(`・${x.label} ${x.pct}%`)}
 if(arr(d.depth).length){p('');p('■ 深度別コンテンツ');for(const x of arr(d.depth))p(`・${x.level}｜${x.mind} → ${x.content}`)}
 if(arr(d.cross).length){p('');p('■ 掛け合わせの切り口');for(const x of arr(d.cross))p(`・${x.angle}：${x.example}（${x.why}）`)}
 if(arr(d.roadmap).length){p('');p('■ ロードマップ');for(const x of arr(d.roadmap))p(`・${x.period}：${arr(x.actions).join('、')}`)}
+if(arr(d.kpi).length){p('');p('■ KPI（目安）');for(const x of arr(d.kpi))p(`・${x.metric}：いま ${x.now} → 3か月後 ${x.target}（${x.how}）`)}
+if(arr(d.dont).length){p('');p('■ やめること');for(const x of arr(d.dont))p(`・${x.what}：${x.why}`)}
 if(d.proposal){p('');p(`■ ${d.company||'ATTRIA.'}としての提案`);p(d.proposal.direction);for(const x of arr(d.proposal.services))p('・'+x);p(d.proposal.goal)}
 return L.join('\n');
 }
@@ -499,53 +582,134 @@ drop.ondragleave=()=>drop.classList.remove('on');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files)};
 
 const v=id=>$('#'+id).value.trim();
-function prompt(f,n,notes){
+const KNOW={
+common:`# プロの判断基準（この基準で考えること）
+- リールは主にフォロワー以外に届く。評価されるのは「冒頭3秒で離脱されないか」「最後まで見られるか」「保存」「シェア」「プロフィールに飛ぶか」。いいね数は弱い指標。
+- リール再生数÷フォロワー数（中央値で見る。バズ1本で判断しない）：1倍以上＝フォロワー外に届いている／0.3〜1倍＝ほぼフォロワー内／0.3倍未満＝届いていない。
+- プロフィール3秒テスト：初めて来た人が3秒で「何の${'{X}'}か・どこか・自分に何の得があるか・次に何をすればいいか」が分かるか。検索に効くのは名前欄とユーザーネームだけ（プロフィール文は検索に効かない）。
+- 固定投稿の役割は、初めて来た人の離脱を止めること。世界観の3分割画像で3枠を使うのは機会損失。
+- ハイライトは比較・検討のための情報置き場。5〜7個、カバーを統一、名前は短く、見てほしい順に左から。
+- リールの表紙に文字がないと、プロフィールのグリッドから再生されにくい。表紙文字はスマホの縮小表示でも読める大きさ・10文字前後。
+- 初期はリール週2〜3本を3か月続けるのが目安。量より「当たった型を繰り返せるか」。
+- 伸びるリールの型：ビフォーアフター／ランキング・BEST3／1日密着・ルーティン／ハウツー／裏側／お客さん・スタッフの声／あるある／比較／ASMR・シズル音／クイズ・Q&A。
+- 冒頭フックの型：数字（「3選」「9割の人が」）／意外性／問いかけ／結論から言う／エリア名で呼びかける（「〇〇の人、ここ知ってる？」）。
+- KPIの目安（必ず「目安」と書く）：保存率（保存÷リーチ）1〜3%／プロフィールアクセス率／フォロー率／リンクタップ数／${'{GOAL}'}数。
+- 禁止：「世界観を統一しましょう」「発信を強化」「ターゲットを明確に」「定期的に投稿」のような、どのアカウントにも言える一般論。言うなら「何を・どの文言で・何本・どの頻度で・いつまでに」まで書く。
+- スクショで見えた具体的な事実（投稿の中身、表紙の文字、再生数、プロフィールの文言）を根拠として必ず引用する。`,
+shukyaku:`- 店舗集客はローカル検索が勝負：名前欄・投稿冒頭・ハッシュタグにエリア名、位置情報タグ、Googleマップの口コミとの往復（Instagramで見つける→マップで口コミと場所を確認→来店）。
+- 来店の決め手は「メニューと価格」「場所・行き方・駐車場」「混雑・予約」「雰囲気・誰と行けるか」。この4つにプロフィールから2タップ以内でたどり着けるか。
+- 「行きたい」を「行く」に変えるのは、期間限定・数量限定・Instagram限定特典・予約リンクなどの理由づけ。`,
+saiyo:`- 求職者が見ているのは「一緒に働く人」「職場の雰囲気」「給与・休み」「成長・キャリア」「通勤」。求人サイトでは伝わらない"中の空気"を見せるのがInstagram採用の役割。
+- 応募のハードルを下げる仕掛け：「まずはDMで質問OK」「職場見学OK」「カジュアル面談」「LINEで相談」。いきなり応募フォームは離脱が大きい。
+- 顔出しが難しい人は、手元・後ろ姿・声だけ・イラストで代替できる。社長の顔と言葉は強い信頼材料。`};
+const know=m=>(KNOW.common+'\n'+KNOW[m]).replace('{X}',m==='saiyo'?'会社':'店').replace('{GOAL}',m==='saiyo'?'応募・見学':'来店・予約');
+const RULES=`# 書き方のルール
+- 次のJSONだけを返す（前置き・説明・コードブロック以外の文章は書かない）。
+- スクショで確認できないことは「（推測）」と書く。数字をでっちあげない。推定する数字は「（推定）」と書く。
+- 文章の中で言葉を括るときは " ではなく「」を使う。文字列の中の改行は \\n と書く。
+- 口調はプロのSNSマーケターのフランクな話し言葉（「〜がもったいない」「〜したい」）。日本語。
+- 一般論は書かない。この相手のスクショ・情報にしか当てはまらない具体的な文章にする。`;
+function target(f,n,notes,facts){
 const M=MODES[f.mode];
-return `あなたは${M.role}です。
-${f.company}の営業担当が、初回提案の前に行う「${M.label}目的のInstagram初期診断」をしてください。このアカウントのゴールは「${M.goal}」です。すべての評価と提案をこのゴールから逆算してください。忖度なしで、ただし具体的で、相手が納得できる理由を必ず添えてください。
-
-# 対象アカウント
+return `# 対象アカウント（${M.label}目的）
 - URL / ID: ${f.url||'（未入力）'}
-- 店名・ブランド名: ${f.name||'（未入力）'}
+- 名前: ${f.name||'（未入力）'}
 - ${M.genreL}: ${f.genre||'（未入力）'}
 - エリア: ${f.area||'（未入力）'}
 - フォロワー数: ${f.fol||'（未入力）'} / 投稿数: ${f.posts||'（未入力）'}
-- メモ: ${f.memo||'（なし）'}${notes?`
+- メモ: ${f.memo||'（なし）'}
+- ゴール: ${M.goal}
+- 添付スクショ: ${n}枚${facts?`
+
+# スクショから読み取った事実（観察メモ）
+${facts}`:''}${notes?`
 
 # Web調査メモ（別途調べた事実）
-${notes}`:''}
-- 添付スクショ: ${n}枚${n?'（プロフィール・フィード・固定投稿・リール一覧・ハイライトなど。まず何が写っているか読み取ってから診断すること）':'（なし。店舗情報とWebで分かることからの暫定診断になる）'}
+${notes}`:''}`;
+}
+function observe(f,n){
+return `添付はInstagramアカウント「${f.name||f.url||'対象アカウント'}」のスクリーンショット${n}枚です。プロのSNSマーケターが診断する前段として、写っている事実だけを細かく書き出してください。評価・推測・提案は書かない。読めない部分は「判読不可」と書く。全体で2500字以内。
 
-# 診断のルール
-1. スクショに写っている事実を最優先する。見えないこと・確認できないことは推測として扱い、その項目は confirmed:false、reason に「（推測）」と書く。数字をでっちあげない。
-2. 次の7項目を0〜100点で採点する。基準：90以上＝同業の見本レベル／70〜89＝できているが伸ばせる／50〜69＝形はあるが機能が弱い／49以下＝未整備で機会損失。
-${M.items.map(([a,b])=>`   - ${a}：${b}`).join('\n')}
-   item には上の項目名をそのまま使う。
-3. reason・why は「事実（何が見えたか）→なぜ問題か（ユーザー心理・アルゴリズム・来店行動）」の順で1〜2文。抽象語だけで終わらせない。
-4. 問題点は影響の大きい順に3〜6件。priority は「高」「中」「低」。
-5. プロフィール改善案・固定投稿・発信テーマは、この${f.mode==='saiyo'?'会社の魅力と募集職種':'店の強みとエリア'}を使って、そのまま使える具体的な文面にする。固定投稿は${M.pins}。導線は ${M.funnel} の4段階。深度は ${M.depth}。
-6. 掛け合わせ（cross）は「ジャンル × 切り口」で3〜4件。同業で伸びている型と、別ジャンルから持ち込める型を混ぜる。
-7. 参考アカウント（benchmarks）は「どんなアカウントを探すべきか」の型で書く。実在アカウント名は、Web調査メモに載っているものだけ examples に入れ、URLを付ける。メモにない名前は書かない（examples は空配列でよい）。
-8. 文章は短く。reason・why・fix は各60字以内、themes は6〜8件。JSONの文字列の中で改行するときは \\n と書く。文章の中で言葉を括るときは " ではなく「」を使う。
-9. 口調はプロのSNSマーケターのフランクな話し言葉（「〜だと思う」「〜したい」「〜がもったいない」）。日本語。
+次の見出しで箇条書き:
+## プロフィール
+- 名前欄（そのまま書き写す）／ユーザーネーム／カテゴリ表示
+- プロフィール文（改行も含めてそのまま書き写す）
+- リンク／ボタン（連絡先・予約など）／フォロワー数・フォロー数・投稿数
+## ハイライト
+- 個数、それぞれの名前、カバーの見た目（統一されているか）
+## 固定投稿
+- 3枠それぞれ、何が写っているか・表紙の文字
+## フィード・グリッド
+- 写真／カルーセル／リールのおおよその比率、表紙に文字があるか、色味・トーン、人（店員・社員・お客さん）が写っている割合
+## リール
+- 見えるものを1本ずつ：内容・表紙の文字・再生数
+- 再生数の最大・最小・中央値（計算できる場合）
+## その他気づいた事実
+## スクショからは分からないこと`;
+}
+function diagPrompt(f,n,notes,facts){
+const M=MODES[f.mode];
+return `あなたは${M.role}です。${f.company}が初回提案の前に行う「${M.label}目的のInstagram初期診断」をしてください。すべての評価と提案をゴールから逆算し、忖度なしで、相手が「確かに」と納得する理由を必ず添えてください。
 
-# 出力
-次の形のJSONだけを返す（他の文章は書かない）:
-{"account":"表示用のアカウントURLかID","name":"店名","summary":"2〜3文の総評",
-"scores":[{"item":"${M.items[0][0]}","score":0,"confirmed":true,"reason":""},…7項目すべて上の順で],
-"problems":[{"item":"","issue":"","why":"","fix":"","priority":"高"}],
-"position":{"now":"","target":"","catch":"「〇〇といえば、店名」のような一言"},
-"profile":{"name":"名前欄の案","bio":"改行入りのプロフィール文の案","note":"補足"},
-"pins":[{"label":"ABOUT US","title":"","content":""},…3件],
-"highlights":["ハイライト名",…],
-"funnel":[{"stage":"認知","place":"","voice":"お客さんの心の声","content":""},{"stage":"興味",…},{"stage":"比較・検討",…},{"stage":"GOAL","place":"","voice":"","content":""}],
-"themes":[{"cat":"","theme":"","why":""},…6〜10件],
-"ratio":[{"label":"","pct":40},…合計100],
+${target(f,n,notes,facts)}
+
+${know(f.mode)}
+
+# 採点
+次の7項目を0〜100点で採点する（item は項目名をそのまま）。基準：90以上＝同業の見本レベル／70〜89＝できているが伸ばせる／50〜69＝形はあるが機能が弱い／49以下＝未整備で機会損失。確認できない項目は confirmed:false。
+${M.items.map(([a,b])=>`- ${a}：${b}`).join('\n')}
+
+${RULES}
+- problems は影響の大きい順に4〜6件。evidence には見えた事実を具体的に（文言・数字・投稿の中身）。evidence・why は各60字以内、impact は40字以内。fix_steps は2〜4手順・各50字以内で、文言・数・頻度・期限まで。effort は「すぐ」「1か月」「3か月」のどれか。
+- quick_wins は撮影なし・お金なしで今日できることを3〜5件。how はそのまま使える文言か操作手順。
+- profile.changes は名前欄・プロフィール文の各行・リンクについて、いまの文言（before）と改善案（after）と理由。名前欄は検索されたいキーワードを入れ、30字以内。
+- pins は ${M.pins}。cover は表紙に入れる文字、slides は2枚目以降の中身。
+- funnel は ${M.funnel} の4段階。
+
+{"account":"表示用のアカウントURLかID","name":"名前",
+"summary":"総評3〜4文。いちばんの伸びしろと、そのために最初にやることまで言い切る",
+"scores":[{"item":"${M.items[0][0]}","score":0,"confirmed":true,"reason":"見えた事実→だから何が起きているか（80字以内）"},…7項目すべて上の順で],
+"numbers":{"followers":"","reel_median":"リール再生の中央値（見えなければ（不明））","reach_ratio":"再生÷フォロワーの倍率","read":"この数字から読み取れること（120字以内）","good":["伸びている投稿の共通点"],"bad":["伸びていない投稿の共通点"]},
+"problems":[{"item":"","issue":"課題を一言で","evidence":"","why":"ユーザー心理・アルゴリズム・行動のどこで損しているか","impact":"直すと何が変わるか","fix_steps":["",""],"priority":"高","effort":"すぐ"}],
+"quick_wins":[{"action":"","how":"","time":"15分"}],
+"position":{"now":"","target":"","catch":"「〇〇といえば、名前」のような一言"},
+"profile":{"name":"名前欄の案","bio":"改行入りのプロフィール文の案","note":"この案の狙い","changes":[{"part":"名前欄","before":"","after":"","why":""}]},
+"pins":[{"label":"ABOUT US","title":"","cover":"","slides":["2枚目：",""],"content":"この投稿の役割"},…3件],
+"highlights":[{"name":"","content":"中に入れるもの"},…5〜7件],
+"funnel":[{"stage":"認知","place":"","voice":"相手の心の声","content":"ここで見せるもの"},{"stage":"興味",…},{"stage":"比較・検討",…},{"stage":"GOAL",…}]}`;
+}
+function stratPrompt(f,n,notes,facts,dg){
+const M=MODES[f.mode];
+const brief=JSON.stringify({summary:dg.summary,scores:arr(dg.scores).map(s=>`${s.item}:${s.score}`),numbers:dg.numbers,problems:arr(dg.problems).map(p=>p.issue),position:dg.position});
+return `あなたは${M.role}です。下のアカウントの診断はすでに終わっています。次は「3〜6か月で${M.label==='採用'?'応募':'来店'}を増やす運用戦略」を、明日から撮影に入れる具体さで組み立ててください。
+
+${target(f,n,notes,facts)}
+
+# 診断結果（要約）
+${brief}
+
+${know(f.mode)}
+
+${RULES}
+- reels はこのアカウント用のリール企画を5本。型をばらけさせる。hook は冒頭3秒のテロップかセリフをそのまま。structure は秒数つきで3〜5場面・各40字以内。shooting は撮り方・尺・音。caption_cta はキャプションの最後の一文。shooting・why・kpi は各60字以内。
+- themes は6〜8件。深度は ${M.depth}。ratio は合計100。
+- cross は「ジャンル × 切り口」で3〜4件。同業で伸びている型と、別ジャンルから持ち込める型を混ぜる。
+- benchmarks は探すべきアカウントの型。実在アカウント名は Web調査メモに載っているものだけ examples にURL付きで入れる（なければ空配列）。
+- kpi は4〜5指標。now は見えた数字か（推定）か（不明）。target は3か月後の目安。
+- roadmap は「1週目」「2〜4週目」「2〜3か月目」「4〜6か月目」の4つ。actions は各3〜4件、本数・頻度まで。
+- dont はやめるべきこと2〜4件。
+- proposal は${f.company}として何を引き受けるか。
+
+{"themes":[{"cat":"","theme":"","why":""}],
+"ratio":[{"label":"","pct":40}],
 "depth":[{"level":"深度1","mind":"","content":""},…深度5まで],
+"reels":[{"title":"","format":"型の名前","hook":"","structure":["0〜3秒：",""],"shooting":"","caption_cta":"","why":"なぜこのアカウントで伸びるか","kpi":"この企画で見る数字"}],
 "cross":[{"angle":"","example":"","why":""}],
-"benchmarks":[{"type":"","learn":"","search":""}],
+"benchmarks":[{"type":"","learn":"","search":"探し方（検索ワードなど）"}],
 "examples":[{"name":"","url":"https://…","why":""}],
-"roadmap":[{"period":"1か月目","actions":[""]},{"period":"2〜3か月目","actions":[""]},{"period":"4〜6か月目","actions":[""]}],
+"kpi":[{"metric":"","now":"","target":"","how":"どこで確認するか"}],
+"roadmap":[{"period":"1週目","actions":[""]},{"period":"2〜4週目","actions":[""]},{"period":"2〜3か月目","actions":[""]},{"period":"4〜6か月目","actions":[""]}],
+"dont":[{"what":"","why":""}],
 "proposal":{"direction":"","services":[""],"goal":""},
 "unknowns":["確認できなかったので追加で見たいもの"]}`;
 }
@@ -577,22 +741,39 @@ const tick=()=>setSt(`${phase} ${Math.round((Date.now()-t0)/1000)}秒${chars?`�
 timer=setInterval(tick,1000);
 let raw='';
 try{
-let notes='',srcs=[];
+let notes='',srcs=[],facts='',k=0;
+const total=(ws?1:0)+(files.length?1:0)+2;
+const step=t=>{k++;phase=`${k}/${total} ${t}`;chars=0;tick()};
+const onText=({text})=>{chars=text.length;raw=text};
 if(ws){
-phase='1/2 Webで調べています…';chars=0;tick();
+step('Webで調べています…');
 try{const r=await sample(research(f),{modelTier:'default',webSearch:true,signal:ctl.signal,cache:false,onText:({text})=>{chars=text.length}});notes=r.text.slice(0,6000);srcs=arr(r.sources)}
 catch(x){if(x?.code==='cancelled')throw x;notes=''}
 }
-phase=(ws?'2/2 ':'')+'スクショを読んで診断しています（1〜3分）…';chars=0;tick();
-const opts={modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>{chars=text.length;raw=text}};
-if(files.length)opts.images=files;
-const r=await sample(prompt(f,files.length,notes),opts);
-raw=r.text;
+if(files.length){
+step('スクショから事実を書き出しています…');
+const r=await sample(observe(f,files.length),{modelTier:'complex',images:files,signal:ctl.signal,cache:false,onText:({text})=>{chars=text.length}});
+facts=r.text.slice(0,8000);
+}
+step('診断しています（1〜3分）…');raw='';
+const o1={modelTier:'complex',signal:ctl.signal,cache:false,onText};
+if(files.length)o1.images=files;
+const r1=await sample(diagPrompt(f,files.length,notes,facts),o1);
+raw=r1.text;
 const d=parseJSON(raw);
-if(!d||!Array.isArray(d.scores))throw fail(r.truncated?'truncated':'invalid_json',raw);
-d.mode=f.mode;d.company=f.company;d.genre=f.genre;d.area=f.area;d.sources=srcs;d.date=new Date().toLocaleString('ja-JP',{dateStyle:'medium',timeStyle:'short'});
-render(d);store.set({last:d});setSt('診断が終わりました');
-if(db){try{await saveHist(d);setSt('診断が終わりました（履歴に保存済み）')}catch(x){setSt(x?.code==='quota_exceeded'?'診断は終わりましたが、履歴がいっぱいで保存できませんでした':'診断は終わりましたが、履歴に保存できませんでした。上の「履歴に保存」を押してください',true)}}
+if(!d||!Array.isArray(d.scores))throw fail(r1.truncated?'truncated':'invalid_json',raw);
+d.mode=f.mode;d.company=f.company;d.genre=f.genre;d.area=f.area;d.sources=srcs;d.observed=facts;d.date=new Date().toLocaleString('ja-JP',{dateStyle:'medium',timeStyle:'short'});
+render(d);
+step('リール台本・KPI・ロードマップを組み立てています（1〜3分）…');raw='';
+let partial=false;
+try{
+const r2=await sample(stratPrompt(f,files.length,notes,facts,d),{modelTier:'complex',signal:ctl.signal,cache:false,onText});
+const st=parseJSON(r2.text);
+if(st&&typeof st==='object'&&!Array.isArray(st)){for(const key of ['themes','ratio','depth','reels','cross','benchmarks','examples','kpi','roadmap','dont','proposal','unknowns'])if(st[key]!=null)d[key]=st[key]}
+else partial=true;
+}catch(x){partial=true}
+clearInterval(timer);render(d);store.set({last:d});setSt(partial?'診断は終わりましたが、戦略パート（リール台本など）が作れませんでした。もう一度押すと全体を作り直します':'診断が終わりました',partial);
+if(db){try{await saveHist(d);if(!partial)setSt('診断が終わりました（履歴に保存済み）')}catch(x){setSt(x?.code==='quota_exceeded'?'診断は終わりましたが、履歴がいっぱいで保存できませんでした':'診断は終わりましたが、履歴に保存できませんでした。上の「履歴に保存」を押してください',true)}}
 $('#out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 }catch(err){
 const m={cancelled:'止めました',not_granted:'Claudeの利用が許可されませんでした',sampling_disabled:'このアカウントではClaudeを呼び出せません',rate_limited:'利用上限に達しました。少し時間をおいてください',image_rejected:'読み込めないスクショがあります。別の画像にしてください',images_unavailable:'この画面ではスクショを送れません',invalid_json:'結果を読み取れませんでした。もう一度押してください（Claudeの出力は下に表示しています）',truncated:'結果が長すぎて途中で切れました。もう一度押してください',refused:'この内容では診断できませんでした',prompt_too_large:'入力が大きすぎます。スクショを減らしてください',session_expired:'claude.aiに再ログインしてください',upstream_error:'通信が途切れました。もう一度押してください'};
